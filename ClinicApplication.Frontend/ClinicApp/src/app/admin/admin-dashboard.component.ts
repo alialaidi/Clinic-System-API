@@ -14,8 +14,22 @@ import {
 } from './admin-api.service';
 import { AuthService } from '../core/auth.service';
 
-type AdminSection = 'overview' | 'doctors' | 'departments' | 'receptionists' | 'account';
-type AdminModal = 'doctor-create' | 'doctor-edit' | 'doctor-move' | 'receptionist-create' | 'receptionist-edit' | 'department' | 'transfer' | 'credentials' | null;
+type AdminSection =
+  | 'overview'
+  | 'doctors'
+  | 'departments'
+  | 'receptionists'
+  | 'account';
+type AdminModal =
+  | 'doctor-create'
+  | 'doctor-edit'
+  | 'doctor-move'
+  | 'receptionist-create'
+  | 'receptionist-edit'
+  | 'department'
+  | 'transfer'
+  | 'credentials'
+  | null;
 
 @Component({
   selector: 'app-admin-dashboard',
@@ -56,7 +70,10 @@ export class AdminDashboardComponent {
     gender: [''],
     phone: ['', [Validators.required, Validators.maxLength(20)]],
     address: ['', Validators.maxLength(200)],
-    email: ['', [Validators.required, Validators.email, Validators.maxLength(100)]],
+    email: [
+      '',
+      [Validators.required, Validators.email, Validators.maxLength(100)],
+    ],
     departmentId: [0, [Validators.required, Validators.min(1)]],
     specialization: ['', Validators.maxLength(100)],
   });
@@ -74,7 +91,10 @@ export class AdminDashboardComponent {
     gender: [''],
     phone: ['', [Validators.required, Validators.maxLength(20)]],
     address: ['', Validators.maxLength(200)],
-    email: ['', [Validators.required, Validators.email, Validators.maxLength(100)]],
+    email: [
+      '',
+      [Validators.required, Validators.email, Validators.maxLength(100)],
+    ],
   });
   readonly receptionistEditForm = this.fb.nonNullable.group({
     firstName: ['', [Validators.required, Validators.maxLength(100)]],
@@ -104,21 +124,31 @@ export class AdminDashboardComponent {
   get filteredDoctors(): Doctor[] {
     const term = this.searchTerm.trim().toLowerCase();
     return term
-      ? this.doctors.filter((doctor) => `${doctor.fullName} ${doctor.departmentName} ${doctor.specialization ?? ''}`.toLowerCase().includes(term))
+      ? this.doctors.filter((doctor) =>
+          `${doctor.fullName} ${doctor.departmentName} ${doctor.specialization ?? ''}`
+            .toLowerCase()
+            .includes(term),
+        )
       : this.doctors;
   }
 
   get filteredReceptionists(): Receptionist[] {
     const term = this.searchTerm.trim().toLowerCase();
     return term
-      ? this.receptionists.filter((person) => `${person.fullName} ${person.phone}`.toLowerCase().includes(term))
+      ? this.receptionists.filter((person) =>
+          `${person.fullName} ${person.phone}`.toLowerCase().includes(term),
+        )
       : this.receptionists;
   }
 
   get filteredDepartments(): Department[] {
     const term = this.searchTerm.trim().toLowerCase();
     return term
-      ? this.departments.filter((department) => `${department.name} ${department.description ?? ''}`.toLowerCase().includes(term))
+      ? this.departments.filter((department) =>
+          `${department.name} ${department.description ?? ''}`
+            .toLowerCase()
+            .includes(term),
+        )
       : this.departments;
   }
 
@@ -143,7 +173,8 @@ export class AdminDashboardComponent {
   }
 
   getDoctorCount(departmentId: number): number {
-    return this.doctors.filter((doctor) => doctor.departmentId === departmentId).length;
+    return this.doctors.filter((doctor) => doctor.departmentId === departmentId)
+      .length;
   }
 
   setSection(section: AdminSection): void {
@@ -172,14 +203,27 @@ export class AdminDashboardComponent {
       },
       error: (error: HttpErrorResponse) => {
         this.isLoading = false;
-        this.loadError = this.apiError(error, 'We could not load the admin workspace.');
+        this.loadError = this.apiError(
+          error,
+          'We could not load the admin workspace.',
+        );
       },
     });
   }
 
   openDoctorCreate(): void {
     this.editingDoctor = null;
-    this.doctorCreateForm.reset({ firstName: '', lastName: '', dateOfBirth: '', gender: '', phone: '', address: '', email: '', departmentId: 0, specialization: '' });
+    this.doctorCreateForm.reset({
+      firstName: '',
+      lastName: '',
+      dateOfBirth: '',
+      gender: '',
+      phone: '',
+      address: '',
+      email: '',
+      departmentId: 0,
+      specialization: '',
+    });
     this.openModal('doctor-create');
   }
 
@@ -187,86 +231,146 @@ export class AdminDashboardComponent {
     this.api.getDoctor(doctor.id).subscribe({
       next: (details) => {
         this.editingDoctor = details;
-        this.doctorEditForm.reset({ departmentId: details.departmentId, specialization: details.specialization ?? '' });
+        this.doctorEditForm.reset({
+          departmentId: details.departmentId,
+          specialization: details.specialization ?? '',
+        });
         this.openModal('doctor-edit');
       },
-      error: (error: HttpErrorResponse) => this.actionError = this.apiError(error, 'Doctor details could not be loaded.'),
+      error: (error: HttpErrorResponse) =>
+        (this.actionError = this.apiError(
+          error,
+          'Doctor details could not be loaded.',
+        )),
     });
   }
 
   saveDoctor(): void {
-    const form = this.editingDoctor ? this.doctorEditForm : this.doctorCreateForm;
-    if (form.invalid) { form.markAllAsTouched(); return; }
+    const form = this.editingDoctor
+      ? this.doctorEditForm
+      : this.doctorCreateForm;
+    if (form.invalid) {
+      form.markAllAsTouched();
+      return;
+    }
     this.isSaving = true;
     this.actionError = '';
     if (this.editingDoctor) {
-      this.api.updateDoctor(this.editingDoctor.id, this.doctorEditForm.getRawValue())
-        .subscribe({ next: () => this.finishAction('Doctor details updated.'), error: (error: HttpErrorResponse) => this.failAction(error) });
+      this.api
+        .updateDoctor(this.editingDoctor.id, this.doctorEditForm.getRawValue())
+        .subscribe({
+          next: () => this.finishAction('Doctor details updated.'),
+          error: (error: HttpErrorResponse) => this.failAction(error),
+        });
       return;
     }
 
     const value = this.doctorCreateForm.getRawValue();
-    this.api.createDoctor({
-      firstName: value.firstName.trim(), lastName: value.lastName.trim(), dateOfBirth: value.dateOfBirth || null,
-      gender: value.gender || null, phone: value.phone.trim(), address: value.address || null, email: value.email.trim(),
-      departmentId: value.departmentId, specialization: value.specialization.trim() || null,
-    }).subscribe({
-      next: (created) => {
-        this.isSaving = false;
-        this.editingDoctor = null;
-        this.createdAccount = created;
-        this.activeModal = 'credentials';
-        this.notice = 'Doctor account created. Save the temporary password before closing this dialog.';
-        this.loadOverview();
-      },
-      error: (error: HttpErrorResponse) => this.failAction(error),
-    });
+    this.api
+      .createDoctor({
+        firstName: value.firstName.trim(),
+        lastName: value.lastName.trim(),
+        dateOfBirth: value.dateOfBirth || null,
+        gender: value.gender || null,
+        phone: value.phone.trim(),
+        address: value.address || null,
+        email: value.email.trim(),
+        departmentId: value.departmentId,
+        specialization: value.specialization.trim() || null,
+      })
+      .subscribe({
+        next: (created) => {
+          this.isSaving = false;
+          this.editingDoctor = null;
+          this.createdAccount = created;
+          this.activeModal = 'credentials';
+          this.notice =
+            'Doctor account created. Save the temporary password before closing this dialog.';
+          this.loadOverview();
+        },
+        error: (error: HttpErrorResponse) => this.failAction(error),
+      });
   }
 
   openReceptionistCreate(): void {
     this.editingReceptionist = null;
-    this.receptionistCreateForm.reset({ firstName: '', lastName: '', dateOfBirth: '', gender: '', phone: '', address: '', email: '' });
+    this.receptionistCreateForm.reset({
+      firstName: '',
+      lastName: '',
+      dateOfBirth: '',
+      gender: '',
+      phone: '',
+      address: '',
+      email: '',
+    });
     this.openModal('receptionist-create');
   }
 
   openReceptionistEdit(person: Receptionist): void {
     this.editingReceptionist = person;
     this.receptionistEditForm.reset({
-      firstName: person.firstName, lastName: person.lastName, dateOfBirth: person.dateOfBirth ?? '',
-      gender: person.gender ?? '', phone: person.phone, address: person.address ?? '',
+      firstName: person.firstName,
+      lastName: person.lastName,
+      dateOfBirth: person.dateOfBirth ?? '',
+      gender: person.gender ?? '',
+      phone: person.phone,
+      address: person.address ?? '',
     });
     this.openModal('receptionist-edit');
   }
 
   saveReceptionist(): void {
-    const form = this.editingReceptionist ? this.receptionistEditForm : this.receptionistCreateForm;
-    if (form.invalid) { form.markAllAsTouched(); return; }
+    const form = this.editingReceptionist
+      ? this.receptionistEditForm
+      : this.receptionistCreateForm;
+    if (form.invalid) {
+      form.markAllAsTouched();
+      return;
+    }
     this.isSaving = true;
     this.actionError = '';
     if (this.editingReceptionist) {
       const value = this.receptionistEditForm.getRawValue();
-      this.api.updateReceptionist(this.editingReceptionist.id, {
-        ...value, firstName: value.firstName.trim(), lastName: value.lastName.trim(), phone: value.phone.trim(),
-        dateOfBirth: value.dateOfBirth || null, gender: value.gender || null, address: value.address || null,
-      }).subscribe({ next: () => this.finishAction('Receptionist details updated.'), error: (error: HttpErrorResponse) => this.failAction(error) });
+      this.api
+        .updateReceptionist(this.editingReceptionist.id, {
+          ...value,
+          firstName: value.firstName.trim(),
+          lastName: value.lastName.trim(),
+          phone: value.phone.trim(),
+          dateOfBirth: value.dateOfBirth || null,
+          gender: value.gender || null,
+          address: value.address || null,
+        })
+        .subscribe({
+          next: () => this.finishAction('Receptionist details updated.'),
+          error: (error: HttpErrorResponse) => this.failAction(error),
+        });
       return;
     }
 
     const value = this.receptionistCreateForm.getRawValue();
-    this.api.createReceptionist({
-      firstName: value.firstName.trim(), lastName: value.lastName.trim(), dateOfBirth: value.dateOfBirth || null,
-      gender: value.gender || null, phone: value.phone.trim(), address: value.address || null, email: value.email.trim(),
-    }).subscribe({
-      next: (created) => {
-        this.isSaving = false;
-        this.editingReceptionist = null;
-        this.createdAccount = created;
-        this.activeModal = 'credentials';
-        this.notice = 'Receptionist account created. Save the temporary password before closing this dialog.';
-        this.loadOverview();
-      },
-      error: (error: HttpErrorResponse) => this.failAction(error),
-    });
+    this.api
+      .createReceptionist({
+        firstName: value.firstName.trim(),
+        lastName: value.lastName.trim(),
+        dateOfBirth: value.dateOfBirth || null,
+        gender: value.gender || null,
+        phone: value.phone.trim(),
+        address: value.address || null,
+        email: value.email.trim(),
+      })
+      .subscribe({
+        next: (created) => {
+          this.isSaving = false;
+          this.editingReceptionist = null;
+          this.createdAccount = created;
+          this.activeModal = 'credentials';
+          this.notice =
+            'Receptionist account created. Save the temporary password before closing this dialog.';
+          this.loadOverview();
+        },
+        error: (error: HttpErrorResponse) => this.failAction(error),
+      });
   }
 
   openDepartmentCreate(): void {
@@ -277,21 +381,35 @@ export class AdminDashboardComponent {
 
   openDepartmentEdit(department: Department): void {
     this.editingDepartment = department;
-    this.departmentForm.reset({ name: department.name, description: department.description ?? '' });
+    this.departmentForm.reset({
+      name: department.name,
+      description: department.description ?? '',
+    });
     this.openModal('department');
   }
 
   saveDepartment(): void {
-    if (this.departmentForm.invalid) { this.departmentForm.markAllAsTouched(); return; }
+    if (this.departmentForm.invalid) {
+      this.departmentForm.markAllAsTouched();
+      return;
+    }
     this.isSaving = true;
     this.actionError = '';
     const value = this.departmentForm.getRawValue();
-    const payload = { name: value.name.trim(), description: value.description.trim() || null };
+    const payload = {
+      name: value.name.trim(),
+      description: value.description.trim() || null,
+    };
     const request = this.editingDepartment
       ? this.api.updateDepartment(this.editingDepartment.id, payload)
       : this.api.createDepartment(payload);
     request.subscribe({
-      next: () => this.finishAction(this.editingDepartment ? 'Department updated.' : 'Department created.'),
+      next: () =>
+        this.finishAction(
+          this.editingDepartment
+            ? 'Department updated.'
+            : 'Department created.',
+        ),
       error: (error: HttpErrorResponse) => this.failAction(error),
     });
   }
@@ -303,11 +421,22 @@ export class AdminDashboardComponent {
   }
 
   transferDoctors(): void {
-    if (!this.transferSource || this.transferForm.invalid) { this.transferForm.markAllAsTouched(); return; }
+    if (!this.transferSource || this.transferForm.invalid) {
+      this.transferForm.markAllAsTouched();
+      return;
+    }
     this.isSaving = true;
     this.actionError = '';
-    this.api.transferDepartmentDoctors(this.transferSource.id, this.transferForm.controls.destinationDepartmentId.value)
-      .subscribe({ next: () => this.finishAction('Doctors transferred to the selected department.'), error: (error: HttpErrorResponse) => this.failAction(error) });
+    this.api
+      .transferDepartmentDoctors(
+        this.transferSource.id,
+        this.transferForm.controls.destinationDepartmentId.value,
+      )
+      .subscribe({
+        next: () =>
+          this.finishAction('Doctors transferred to the selected department.'),
+        error: (error: HttpErrorResponse) => this.failAction(error),
+      });
   }
 
   openDoctorMove(doctor: Doctor): void {
@@ -323,48 +452,106 @@ export class AdminDashboardComponent {
     }
     this.isSaving = true;
     this.actionError = '';
-    this.api.moveDoctor(this.movingDoctor.id, this.doctorMoveForm.controls.destinationDepartmentId.value)
+    this.api
+      .moveDoctor(
+        this.movingDoctor.id,
+        this.doctorMoveForm.controls.destinationDepartmentId.value,
+      )
       .subscribe({
-        next: () => this.finishAction(`${this.movingDoctor?.fullName} moved to the selected department.`),
+        next: () =>
+          this.finishAction(
+            `${this.movingDoctor?.fullName} moved to the selected department.`,
+          ),
         error: (error: HttpErrorResponse) => this.failAction(error),
       });
   }
 
   setDoctorStatus(doctor: Doctor, isActive: boolean): void {
-    if (!window.confirm(`${isActive ? 'Activate' : 'Deactivate'} ${doctor.fullName}'s account?`)) return;
+    if (
+      !window.confirm(
+        `${isActive ? 'Activate' : 'Deactivate'} ${doctor.fullName}'s account?`,
+      )
+    )
+      return;
     this.api.setDoctorStatus(doctor.id, isActive).subscribe({
-      next: () => { doctor.isActive = isActive; this.notice = `${doctor.fullName}'s account is now ${isActive ? 'active' : 'inactive'}.`; this.actionError = ''; },
-      error: (error: HttpErrorResponse) => this.actionError = this.apiError(error, 'The doctor status could not be changed.'),
+      next: () => {
+        doctor.isActive = isActive;
+        this.notice = `${doctor.fullName}'s account is now ${isActive ? 'active' : 'inactive'}.`;
+        this.actionError = '';
+      },
+      error: (error: HttpErrorResponse) =>
+        (this.actionError = this.apiError(
+          error,
+          'The doctor status could not be changed.',
+        )),
     });
   }
 
   setReceptionistStatus(person: Receptionist, isActive: boolean): void {
-    if (!window.confirm(`${isActive ? 'Activate' : 'Deactivate'} ${person.fullName}'s account?`)) return;
+    if (
+      !window.confirm(
+        `${isActive ? 'Activate' : 'Deactivate'} ${person.fullName}'s account?`,
+      )
+    )
+      return;
     this.api.setReceptionistStatus(person.id, isActive).subscribe({
-      next: () => { person.isActive = isActive; this.notice = `${person.fullName}'s account is now ${isActive ? 'active' : 'inactive'}.`; this.actionError = ''; },
-      error: (error: HttpErrorResponse) => this.actionError = this.apiError(error, 'The receptionist status could not be changed.'),
+      next: () => {
+        person.isActive = isActive;
+        this.notice = `${person.fullName}'s account is now ${isActive ? 'active' : 'inactive'}.`;
+        this.actionError = '';
+      },
+      error: (error: HttpErrorResponse) =>
+        (this.actionError = this.apiError(
+          error,
+          'The receptionist status could not be changed.',
+        )),
     });
   }
 
   deleteDepartment(department: Department): void {
-    if (!window.confirm(`Delete ${department.name}? Departments with doctors cannot be deleted.`)) return;
+    if (
+      !window.confirm(
+        `Delete ${department.name}? Departments with doctors cannot be deleted.`,
+      )
+    )
+      return;
     this.api.deleteDepartment(department.id).subscribe({
-      next: () => { this.notice = 'Department deleted.'; this.actionError = ''; this.loadOverview(); },
-      error: (error: HttpErrorResponse) => this.actionError = this.apiError(error, 'The department could not be deleted. Transfer its doctors first.'),
+      next: () => {
+        this.notice = 'Department deleted.';
+        this.actionError = '';
+        this.loadOverview();
+      },
+      error: (error: HttpErrorResponse) =>
+        (this.actionError = this.apiError(
+          error,
+          'The department could not be deleted. Transfer its doctors first.',
+        )),
     });
   }
 
   changePassword(): void {
-    if (this.passwordForm.invalid) { this.passwordForm.markAllAsTouched(); return; }
-    const { currentPassword, newPassword, confirmPassword } = this.passwordForm.getRawValue();
-    if (newPassword !== confirmPassword) { this.actionError = 'The new passwords do not match.'; return; }
+    if (this.passwordForm.invalid) {
+      this.passwordForm.markAllAsTouched();
+      return;
+    }
+    const { currentPassword, newPassword, confirmPassword } =
+      this.passwordForm.getRawValue();
+    if (newPassword !== confirmPassword) {
+      this.actionError = 'The new passwords do not match.';
+      return;
+    }
     this.isSaving = true;
     this.actionError = '';
     this.api.changePassword(currentPassword, newPassword).subscribe({
       next: () => {
         this.isSaving = false;
-        this.passwordForm.reset({ currentPassword: '', newPassword: '', confirmPassword: '' });
-        if (this.currentUser) this.currentUser = { ...this.currentUser, mustChangePassword: false };
+        this.passwordForm.reset({
+          currentPassword: '',
+          newPassword: '',
+          confirmPassword: '',
+        });
+        if (this.currentUser)
+          this.currentUser = { ...this.currentUser, mustChangePassword: false };
         this.notice = 'Your password was changed successfully.';
       },
       error: (error: HttpErrorResponse) => this.failAction(error),
@@ -407,11 +594,15 @@ export class AdminDashboardComponent {
 
   private failAction(error: HttpErrorResponse): void {
     this.isSaving = false;
-    this.actionError = this.apiError(error, 'The request could not be completed.');
+    this.actionError = this.apiError(
+      error,
+      'The request could not be completed.',
+    );
   }
 
   private apiError(error: HttpErrorResponse, fallback: string): string {
-    if (error.status === 0) return 'Cannot reach the API. Check the API process, CORS, and HTTPS certificate.';
+    if (error.status === 0)
+      return 'Cannot reach the API. Check the API process, CORS, and HTTPS certificate.';
     if (error.status === 401) return 'Your session expired. Sign in again.';
     return error.error?.detail ?? error.error?.title ?? fallback;
   }

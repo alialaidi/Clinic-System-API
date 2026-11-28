@@ -6,7 +6,9 @@ export const authTokenInterceptor: HttpInterceptorFn = (request, next) => {
   const token = inject(AuthService).getAccessToken();
   if (!token || request.url.includes('/api/auth/login')) return next(request);
 
-  return next(request.clone({
-    setHeaders: { Authorization: `Bearer ${token}` },
-  }));
+  return next(
+    request.clone({
+      setHeaders: { Authorization: `Bearer ${token}` },
+    }),
+  );
 };

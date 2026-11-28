@@ -16,8 +16,22 @@ import {
   ReceptionPayment,
 } from './receptionist-api.service';
 
-type ReceptionSection = 'overview' | 'appointments' | 'patients' | 'payments' | 'account';
-type ReceptionModal = 'client-create' | 'client-edit' | 'client-created' | 'client-reset' | 'appointment-create' | 'appointment-details' | 'appointment-postpone' | 'payment-create' | null;
+type ReceptionSection =
+  | 'overview'
+  | 'appointments'
+  | 'patients'
+  | 'payments'
+  | 'account';
+type ReceptionModal =
+  | 'client-create'
+  | 'client-edit'
+  | 'client-created'
+  | 'client-reset'
+  | 'appointment-create'
+  | 'appointment-details'
+  | 'appointment-postpone'
+  | 'payment-create'
+  | null;
 
 @Component({
   selector: 'app-receptionist-dashboard',
@@ -61,7 +75,10 @@ export class ReceptionistDashboardComponent {
   readonly clientCreateForm = this.fb.nonNullable.group({
     firstName: ['', [Validators.required, Validators.maxLength(100)]],
     lastName: ['', [Validators.required, Validators.maxLength(100)]],
-    email: ['', [Validators.required, Validators.email, Validators.maxLength(100)]],
+    email: [
+      '',
+      [Validators.required, Validators.email, Validators.maxLength(100)],
+    ],
     phone: ['', [Validators.required, Validators.maxLength(20)]],
     dateOfBirth: [''],
     gender: [''],
@@ -122,8 +139,14 @@ export class ReceptionistDashboardComponent {
   get filteredAppointments(): ReceptionAppointment[] {
     const term = this.searchTerm.trim().toLowerCase();
     return this.appointments.filter((appointment) => {
-      const matchesText = !term || `${appointment.clientName} ${appointment.clientCode} ${appointment.doctorName} ${appointment.id}`.toLowerCase().includes(term);
-      const matchesStatus = this.statusFilter === 'all' || appointment.status === Number(this.statusFilter);
+      const matchesText =
+        !term ||
+        `${appointment.clientName} ${appointment.clientCode} ${appointment.doctorName} ${appointment.id}`
+          .toLowerCase()
+          .includes(term);
+      const matchesStatus =
+        this.statusFilter === 'all' ||
+        appointment.status === Number(this.statusFilter);
       return matchesText && matchesStatus;
     });
   }
@@ -131,7 +154,11 @@ export class ReceptionistDashboardComponent {
   get filteredClients(): ReceptionClient[] {
     const term = this.searchTerm.trim().toLowerCase();
     return term
-      ? this.clients.filter((client) => `${client.fullName} ${client.clientCode} ${client.email ?? ''} ${client.phone}`.toLowerCase().includes(term))
+      ? this.clients.filter((client) =>
+          `${client.fullName} ${client.clientCode} ${client.email ?? ''} ${client.phone}`
+            .toLowerCase()
+            .includes(term),
+        )
       : this.clients;
   }
 
@@ -139,20 +166,31 @@ export class ReceptionistDashboardComponent {
     const term = this.searchTerm.trim().toLowerCase();
     return term
       ? this.payments.filter((payment) => {
-          const appointment = this.appointments.find((item) => item.id === payment.appointmentId);
-          return `${payment.paymentMethod} ${payment.notes ?? ''} ${payment.appointmentId} ${appointment?.clientName ?? ''}`.toLowerCase().includes(term);
+          const appointment = this.appointments.find(
+            (item) => item.id === payment.appointmentId,
+          );
+          return `${payment.paymentMethod} ${payment.notes ?? ''} ${payment.appointmentId} ${appointment?.clientName ?? ''}`
+            .toLowerCase()
+            .includes(term);
         })
       : this.payments;
   }
 
   get todayAppointments(): ReceptionAppointment[] {
     const today = new Date().toDateString();
-    return this.appointments.filter((appointment) => new Date(appointment.appointmentDatetime).toDateString() === today);
+    return this.appointments.filter(
+      (appointment) =>
+        new Date(appointment.appointmentDatetime).toDateString() === today,
+    );
   }
 
   get upcomingAppointments(): ReceptionAppointment[] {
     const now = Date.now();
-    return this.appointments.filter((appointment) => appointment.status < 2 && new Date(appointment.appointmentDatetime).getTime() >= now);
+    return this.appointments.filter(
+      (appointment) =>
+        appointment.status < 2 &&
+        new Date(appointment.appointmentDatetime).getTime() >= now,
+    );
   }
 
   get totalPayments(): number {
@@ -171,7 +209,8 @@ export class ReceptionistDashboardComponent {
 
   setSection(section: ReceptionSection): void {
     if (this.user?.mustChangePassword && section !== 'account') {
-      this.actionError = 'Update your temporary password before using the workspace.';
+      this.actionError =
+        'Update your temporary password before using the workspace.';
       this.activeSection = 'account';
       return;
     }
@@ -207,14 +246,25 @@ export class ReceptionistDashboardComponent {
       },
       error: (error: HttpErrorResponse) => {
         this.isLoading = false;
-        this.loadError = this.apiError(error, 'We could not load the receptionist workspace.');
+        this.loadError = this.apiError(
+          error,
+          'We could not load the receptionist workspace.',
+        );
       },
     });
   }
 
   openClientCreate(): void {
     this.selectedClient = null;
-    this.clientCreateForm.reset({ firstName: '', lastName: '', email: '', phone: '', dateOfBirth: '', gender: '', address: '' });
+    this.clientCreateForm.reset({
+      firstName: '',
+      lastName: '',
+      email: '',
+      phone: '',
+      dateOfBirth: '',
+      gender: '',
+      address: '',
+    });
     this.openModal('client-create');
   }
 
@@ -232,63 +282,89 @@ export class ReceptionistDashboardComponent {
         });
         this.openModal('client-edit');
       },
-      error: (error: HttpErrorResponse) => this.actionError = this.apiError(error, 'Patient details could not be loaded.'),
+      error: (error: HttpErrorResponse) =>
+        (this.actionError = this.apiError(
+          error,
+          'Patient details could not be loaded.',
+        )),
     });
   }
 
   saveClient(): void {
-    const form = this.selectedClient ? this.clientEditForm : this.clientCreateForm;
-    if (form.invalid) { form.markAllAsTouched(); return; }
+    const form = this.selectedClient
+      ? this.clientEditForm
+      : this.clientCreateForm;
+    if (form.invalid) {
+      form.markAllAsTouched();
+      return;
+    }
     this.isSaving = true;
     this.actionError = '';
 
     if (this.selectedClient) {
       const value = this.clientEditForm.getRawValue();
-      this.api.updateClient(this.selectedClient.id, {
-        ...value,
-        firstName: value.firstName.trim(),
-        lastName: value.lastName.trim(),
-        phone: value.phone.trim(),
-        dateOfBirth: value.dateOfBirth || null,
-        gender: value.gender || null,
-        address: value.address.trim() || null,
-      }).subscribe({ next: () => this.finishAction('Patient details updated.'), error: (error: HttpErrorResponse) => this.failAction(error) });
+      this.api
+        .updateClient(this.selectedClient.id, {
+          ...value,
+          firstName: value.firstName.trim(),
+          lastName: value.lastName.trim(),
+          phone: value.phone.trim(),
+          dateOfBirth: value.dateOfBirth || null,
+          gender: value.gender || null,
+          address: value.address.trim() || null,
+        })
+        .subscribe({
+          next: () => this.finishAction('Patient details updated.'),
+          error: (error: HttpErrorResponse) => this.failAction(error),
+        });
       return;
     }
 
     const value = this.clientCreateForm.getRawValue();
-    this.api.createClient({
-      firstName: value.firstName.trim(),
-      lastName: value.lastName.trim(),
-      email: value.email.trim(),
-      phone: value.phone.trim(),
-      dateOfBirth: value.dateOfBirth || null,
-      gender: value.gender || null,
-      address: value.address.trim() || null,
-    }).subscribe({
-      next: (created) => {
-        this.isSaving = false;
-        this.createdClient = created;
-        this.activeModal = 'client-created';
-        this.loadWorkspace();
-      },
-      error: (error: HttpErrorResponse) => this.failAction(error),
-    });
+    this.api
+      .createClient({
+        firstName: value.firstName.trim(),
+        lastName: value.lastName.trim(),
+        email: value.email.trim(),
+        phone: value.phone.trim(),
+        dateOfBirth: value.dateOfBirth || null,
+        gender: value.gender || null,
+        address: value.address.trim() || null,
+      })
+      .subscribe({
+        next: (created) => {
+          this.isSaving = false;
+          this.createdClient = created;
+          this.activeModal = 'client-created';
+          this.loadWorkspace();
+        },
+        error: (error: HttpErrorResponse) => this.failAction(error),
+      });
   }
 
   lookupClientByCode(): void {
     const code = this.codeLookup.trim();
-    if (!code) { this.codeLookupError = 'Enter a patient code first.'; return; }
+    if (!code) {
+      this.codeLookupError = 'Enter a patient code first.';
+      return;
+    }
     this.codeLookupError = '';
     this.codeLookupClient = null;
     this.api.getClientByCode(code).subscribe({
-      next: (client) => this.codeLookupClient = client,
-      error: (error: HttpErrorResponse) => this.codeLookupError = this.apiError(error, 'No patient was found with that code.'),
+      next: (client) => (this.codeLookupClient = client),
+      error: (error: HttpErrorResponse) =>
+        (this.codeLookupError = this.apiError(
+          error,
+          'No patient was found with that code.',
+        )),
     });
   }
 
   resetClientPassword(client: ReceptionClient): void {
-    if (!window.confirm(`Generate a temporary password for ${client.fullName}?`)) return;
+    if (
+      !window.confirm(`Generate a temporary password for ${client.fullName}?`)
+    )
+      return;
     this.selectedClient = client;
     this.isSaving = true;
     this.actionError = '';
@@ -304,12 +380,19 @@ export class ReceptionistDashboardComponent {
 
   openAppointmentCreate(): void {
     this.selectedAppointment = null;
-    this.appointmentForm.reset({ clientId: 0, doctorId: 0, appointmentDatetime: '' });
+    this.appointmentForm.reset({
+      clientId: 0,
+      doctorId: 0,
+      appointmentDatetime: '',
+    });
     this.openModal('appointment-create');
   }
 
   createAppointment(): void {
-    if (this.appointmentForm.invalid) { this.appointmentForm.markAllAsTouched(); return; }
+    if (this.appointmentForm.invalid) {
+      this.appointmentForm.markAllAsTouched();
+      return;
+    }
     const value = this.appointmentForm.getRawValue();
     this.isSaving = true;
     this.actionError = '';
@@ -329,13 +412,20 @@ export class ReceptionistDashboardComponent {
         this.selectedAppointment = details;
         this.isDetailsLoading = false;
         this.api.getPaymentsForAppointment(details.id).subscribe({
-          next: (payments) => this.appointmentPayments = payments,
-          error: (error: HttpErrorResponse) => this.actionError = this.apiError(error, 'Payment history could not be loaded.'),
+          next: (payments) => (this.appointmentPayments = payments),
+          error: (error: HttpErrorResponse) =>
+            (this.actionError = this.apiError(
+              error,
+              'Payment history could not be loaded.',
+            )),
         });
       },
       error: (error: HttpErrorResponse) => {
         this.isDetailsLoading = false;
-        this.actionError = this.apiError(error, 'Appointment details could not be loaded.');
+        this.actionError = this.apiError(
+          error,
+          'Appointment details could not be loaded.',
+        );
       },
     });
   }
@@ -347,16 +437,30 @@ export class ReceptionistDashboardComponent {
   }
 
   postponeAppointment(): void {
-    if (!this.selectedAppointment || this.postponeForm.invalid) { this.postponeForm.markAllAsTouched(); return; }
+    if (!this.selectedAppointment || this.postponeForm.invalid) {
+      this.postponeForm.markAllAsTouched();
+      return;
+    }
     const value = this.postponeForm.getRawValue();
     this.isSaving = true;
     this.actionError = '';
-    this.api.postponeAppointment(this.selectedAppointment.id, value.appointmentDatetime, value.postponeReason.trim() || null)
-      .subscribe({ next: () => this.finishAction('Appointment rescheduled.'), error: (error: HttpErrorResponse) => this.failAction(error) });
+    this.api
+      .postponeAppointment(
+        this.selectedAppointment.id,
+        value.appointmentDatetime,
+        value.postponeReason.trim() || null,
+      )
+      .subscribe({
+        next: () => this.finishAction('Appointment rescheduled.'),
+        error: (error: HttpErrorResponse) => this.failAction(error),
+      });
   }
 
   cancelAppointment(appointment: ReceptionAppointment): void {
-    if (!window.confirm(`Cancel the appointment for ${appointment.clientName}?`)) return;
+    if (
+      !window.confirm(`Cancel the appointment for ${appointment.clientName}?`)
+    )
+      return;
     this.isSaving = true;
     this.actionError = '';
     this.api.cancelAppointment(appointment.id).subscribe({
@@ -372,30 +476,46 @@ export class ReceptionistDashboardComponent {
   }
 
   createPayment(): void {
-    if (!this.selectedAppointment || this.paymentForm.invalid) { this.paymentForm.markAllAsTouched(); return; }
+    if (!this.selectedAppointment || this.paymentForm.invalid) {
+      this.paymentForm.markAllAsTouched();
+      return;
+    }
     const value = this.paymentForm.getRawValue();
     this.isSaving = true;
     this.actionError = '';
-    this.api.createPayment(this.selectedAppointment.id, {
-      amount: value.amount,
-      paymentMethod: value.paymentMethod,
-      notes: value.notes.trim() || null,
-    }).subscribe({
-      next: () => this.finishAction('Payment recorded.'),
-      error: (error: HttpErrorResponse) => this.failAction(error),
-    });
+    this.api
+      .createPayment(this.selectedAppointment.id, {
+        amount: value.amount,
+        paymentMethod: value.paymentMethod,
+        notes: value.notes.trim() || null,
+      })
+      .subscribe({
+        next: () => this.finishAction('Payment recorded.'),
+        error: (error: HttpErrorResponse) => this.failAction(error),
+      });
   }
 
   changePassword(): void {
-    if (this.passwordForm.invalid) { this.passwordForm.markAllAsTouched(); return; }
-    const { currentPassword, newPassword, confirmPassword } = this.passwordForm.getRawValue();
-    if (newPassword !== confirmPassword) { this.actionError = 'The new passwords do not match.'; return; }
+    if (this.passwordForm.invalid) {
+      this.passwordForm.markAllAsTouched();
+      return;
+    }
+    const { currentPassword, newPassword, confirmPassword } =
+      this.passwordForm.getRawValue();
+    if (newPassword !== confirmPassword) {
+      this.actionError = 'The new passwords do not match.';
+      return;
+    }
     this.isSaving = true;
     this.actionError = '';
     this.api.changePassword(currentPassword, newPassword).subscribe({
       next: () => {
         this.isSaving = false;
-        this.passwordForm.reset({ currentPassword: '', newPassword: '', confirmPassword: '' });
+        this.passwordForm.reset({
+          currentPassword: '',
+          newPassword: '',
+          confirmPassword: '',
+        });
         if (this.user) this.user = { ...this.user, mustChangePassword: false };
         this.notice = 'Your password was changed successfully.';
       },
@@ -404,15 +524,28 @@ export class ReceptionistDashboardComponent {
   }
 
   statusLabel(status: number): string {
-    return ['Scheduled', 'Postponed', 'Cancelled', 'Completed'][status] ?? 'Unknown';
+    return (
+      ['Scheduled', 'Postponed', 'Cancelled', 'Completed'][status] ?? 'Unknown'
+    );
   }
 
   statusClass(status: number): string {
-    return ['rp-status-scheduled', 'rp-status-postponed', 'rp-status-cancelled', 'rp-status-completed'][status] ?? '';
+    return (
+      [
+        'rp-status-scheduled',
+        'rp-status-postponed',
+        'rp-status-cancelled',
+        'rp-status-completed',
+      ][status] ?? ''
+    );
   }
 
-  appointmentForPayment(payment: ReceptionPayment): ReceptionAppointment | undefined {
-    return this.appointments.find((appointment) => appointment.id === payment.appointmentId);
+  appointmentForPayment(
+    payment: ReceptionPayment,
+  ): ReceptionAppointment | undefined {
+    return this.appointments.find(
+      (appointment) => appointment.id === payment.appointmentId,
+    );
   }
 
   openPaymentAppointment(payment: ReceptionPayment): void {
@@ -421,13 +554,16 @@ export class ReceptionistDashboardComponent {
   }
 
   async copyTemporaryPassword(): Promise<void> {
-    const password = this.createdClient?.temporaryPassword ?? this.resetTemporaryPassword;
-    if (!password || typeof navigator === 'undefined' || !navigator.clipboard) return;
+    const password =
+      this.createdClient?.temporaryPassword ?? this.resetTemporaryPassword;
+    if (!password || typeof navigator === 'undefined' || !navigator.clipboard)
+      return;
     try {
       await navigator.clipboard.writeText(password);
       this.notice = 'Temporary password copied.';
     } catch {
-      this.actionError = 'Could not copy the password. Select and copy it manually.';
+      this.actionError =
+        'Could not copy the password. Select and copy it manually.';
     }
   }
 
@@ -466,11 +602,15 @@ export class ReceptionistDashboardComponent {
 
   private failAction(error: HttpErrorResponse): void {
     this.isSaving = false;
-    this.actionError = this.apiError(error, 'The request could not be completed.');
+    this.actionError = this.apiError(
+      error,
+      'The request could not be completed.',
+    );
   }
 
   private apiError(error: HttpErrorResponse, fallback: string): string {
-    if (error.status === 0) return 'Cannot reach the API. Check the API process, CORS, and HTTPS certificate.';
+    if (error.status === 0)
+      return 'Cannot reach the API. Check the API process, CORS, and HTTPS certificate.';
     if (error.status === 401) return 'Your session expired. Sign in again.';
     return error.error?.detail ?? error.error?.title ?? fallback;
   }

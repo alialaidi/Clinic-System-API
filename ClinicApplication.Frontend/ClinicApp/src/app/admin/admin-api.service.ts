@@ -68,8 +68,14 @@ export class AdminApiService {
     return this.http.get<CurrentUser>(`${this.api}/api/auth/me`);
   }
 
-  changePassword(currentPassword: string, newPassword: string): Observable<void> {
-    return this.http.post<void>(`${this.api}/api/auth/change-password`, { currentPassword, newPassword });
+  changePassword(
+    currentPassword: string,
+    newPassword: string,
+  ): Observable<void> {
+    return this.http.post<void>(`${this.api}/api/auth/change-password`, {
+      currentPassword,
+      newPassword,
+    });
   }
 
   getDoctors(): Observable<Doctor[]> {
@@ -80,20 +86,35 @@ export class AdminApiService {
     return this.http.get<Doctor>(`${this.api}/api/doctors/${id}`);
   }
 
-  createDoctor(payload: StaffProfile & { departmentId: number; specialization: string | null }): Observable<StaffAccountCreated> {
-    return this.http.post<StaffAccountCreated>(`${this.api}/api/doctors`, payload);
+  createDoctor(
+    payload: StaffProfile & {
+      departmentId: number;
+      specialization: string | null;
+    },
+  ): Observable<StaffAccountCreated> {
+    return this.http.post<StaffAccountCreated>(
+      `${this.api}/api/doctors`,
+      payload,
+    );
   }
 
-  updateDoctor(id: number, payload: { departmentId: number; specialization: string | null }): Observable<void> {
+  updateDoctor(
+    id: number,
+    payload: { departmentId: number; specialization: string | null },
+  ): Observable<void> {
     return this.http.put<void>(`${this.api}/api/doctors/${id}`, payload);
   }
 
   moveDoctor(id: number, departmentId: number): Observable<void> {
-    return this.http.put<void>(`${this.api}/api/doctors/${id}/department`, { departmentId });
+    return this.http.put<void>(`${this.api}/api/doctors/${id}/department`, {
+      departmentId,
+    });
   }
 
   setDoctorStatus(id: number, isActive: boolean): Observable<void> {
-    return this.http.patch<void>(`${this.api}/api/doctors/${id}/status`, { isActive });
+    return this.http.patch<void>(`${this.api}/api/doctors/${id}/status`, {
+      isActive,
+    });
   }
 
   getReceptionists(): Observable<Receptionist[]> {
@@ -101,26 +122,40 @@ export class AdminApiService {
   }
 
   createReceptionist(payload: StaffProfile): Observable<StaffAccountCreated> {
-    return this.http.post<StaffAccountCreated>(`${this.api}/api/receptionists`, payload);
+    return this.http.post<StaffAccountCreated>(
+      `${this.api}/api/receptionists`,
+      payload,
+    );
   }
 
-  updateReceptionist(id: number, payload: Omit<StaffProfile, 'email'>): Observable<void> {
+  updateReceptionist(
+    id: number,
+    payload: Omit<StaffProfile, 'email'>,
+  ): Observable<void> {
     return this.http.put<void>(`${this.api}/api/receptionists/${id}`, payload);
   }
 
   setReceptionistStatus(id: number, isActive: boolean): Observable<void> {
-    return this.http.patch<void>(`${this.api}/api/receptionists/${id}/status`, { isActive });
+    return this.http.patch<void>(`${this.api}/api/receptionists/${id}/status`, {
+      isActive,
+    });
   }
 
   getDepartments(): Observable<Department[]> {
     return this.http.get<Department[]>(`${this.api}/api/departments`);
   }
 
-  createDepartment(payload: { name: string; description: string | null }): Observable<void> {
+  createDepartment(payload: {
+    name: string;
+    description: string | null;
+  }): Observable<void> {
     return this.http.post<void>(`${this.api}/api/departments`, payload);
   }
 
-  updateDepartment(id: number, payload: { name: string; description: string | null }): Observable<void> {
+  updateDepartment(
+    id: number,
+    payload: { name: string; description: string | null },
+  ): Observable<void> {
     return this.http.put<void>(`${this.api}/api/departments/${id}`, payload);
   }
 
@@ -128,7 +163,13 @@ export class AdminApiService {
     return this.http.delete<void>(`${this.api}/api/departments/${id}`);
   }
 
-  transferDepartmentDoctors(sourceId: number, destinationId: number): Observable<void> {
-    return this.http.post<void>(`${this.api}/api/departments/${sourceId}/transfer-doctors`, { departmentId: destinationId });
+  transferDepartmentDoctors(
+    sourceId: number,
+    destinationId: number,
+  ): Observable<void> {
+    return this.http.post<void>(
+      `${this.api}/api/departments/${sourceId}/transfer-doctors`,
+      { departmentId: destinationId },
+    );
   }
 }

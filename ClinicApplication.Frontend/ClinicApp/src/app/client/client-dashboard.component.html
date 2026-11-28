@@ -1,0 +1,701 @@
+<div class="cp-root">
+  <div class="cp-shell">
+    <aside class="cp-sidebar">
+      <a
+        class="cp-brand"
+        routerLink="/client"
+        aria-label="Iqar Care client home"
+        ><span class="cp-brand-mark">+</span><span>Iqar <b>Care</b></span></a
+      >
+      <span class="cp-nav-label">MY CARE</span>
+      <button
+        class="cp-nav-item"
+        [class.cp-active]="activeSection === 'overview'"
+        (click)="setSection('overview')"
+      >
+        <span>▦</span> Overview
+      </button>
+      <button
+        class="cp-nav-item"
+        [class.cp-active]="activeSection === 'appointments'"
+        (click)="setSection('appointments')"
+      >
+        <span>▣</span> Appointments
+      </button>
+      <button
+        class="cp-nav-item"
+        [class.cp-active]="activeSection === 'records'"
+        (click)="setSection('records')"
+      >
+        <span>▤</span> Medical records
+      </button>
+      <button
+        class="cp-nav-item"
+        [class.cp-active]="activeSection === 'prescriptions'"
+        (click)="setSection('prescriptions')"
+      >
+        <span>＋</span> Prescriptions
+      </button>
+      <span class="cp-nav-label cp-nav-group">ACCOUNT</span>
+      <button
+        class="cp-nav-item"
+        [class.cp-active]="activeSection === 'account'"
+        (click)="setSection('account')"
+      >
+        <span>◉</span> My profile
+      </button>
+      <div class="cp-sidebar-bottom">
+        <div class="cp-profile">
+          <span class="cp-avatar">{{
+            (profile?.firstName ?? "C").charAt(0).toUpperCase()
+          }}</span
+          ><span
+            ><b>{{ profile?.fullName || "My account" }}</b
+            ><small>{{ profile?.clientCode || "" }}</small></span
+          >
+        </div>
+        <button class="cp-signout" type="button" (click)="signOut()">
+          ↪ <span>Sign out</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="cp-main">
+      <header class="cp-topbar">
+        <div>My care <span>/</span> {{ sectionTitle }}</div>
+        <div class="cp-top-user"><i></i> Iqar Care</div>
+      </header>
+      <section class="cp-heading">
+        <div>
+          <span class="cp-eyebrow">YOUR HEALTHCARE PORTAL</span>
+          <h1>
+            {{
+              activeSection === "overview"
+                ? "Welcome, " + (profile?.firstName || "there")
+                : sectionTitle
+            }}
+          </h1>
+          <p>
+            {{
+              activeSection === "overview"
+                ? "Your appointments and care information, all in one place."
+                : activeSection === "appointments"
+                  ? "Review your upcoming and past clinic visits."
+                  : activeSection === "records"
+                    ? "Read the notes and instructions from your visits."
+                    : activeSection === "prescriptions"
+                      ? "Keep track of medicines prescribed during your visits."
+                      : "View your personal information and manage your password."
+            }}
+          </p>
+        </div>
+        <div class="cp-heading-actions">
+          <button
+            class="cp-secondary"
+            type="button"
+            (click)="loadWorkspace()"
+            [disabled]="isLoading"
+          >
+            <span>↻</span> Refresh
+          </button>
+        </div>
+      </section>
+
+      @if (notice) {
+        <div class="cp-notice cp-success" role="status">{{ notice }}</div>
+      }
+      @if (actionError && !selectedAppointment) {
+        <div class="cp-notice cp-error" role="alert">{{ actionError }}</div>
+      }
+      @if (isLoading) {
+        <div class="cp-state" role="status" aria-live="polite">
+          <span class="cp-spinner"></span>Loading your care portal…
+        </div>
+      } @else if (loadError) {
+        <div class="cp-state cp-load-error" role="alert">
+          {{ loadError }}
+          <button class="cp-secondary" type="button" (click)="loadWorkspace()">
+            Try again
+          </button>
+        </div>
+      } @else {
+        @switch (activeSection) {
+          @case ("overview") {
+            <section class="cp-welcome-card">
+              <div>
+                <span class="cp-eyebrow">YOUR CARE, AT A GLANCE</span>
+                <h2>Take care of your health, one step at a time.</h2>
+                <p>
+                  Review appointments, visit summaries, and prescriptions shared
+                  by your care team.
+                </p>
+              </div>
+              <div class="cp-code-card">
+                <span>YOUR CLIENT CODE</span
+                ><b>{{ profile?.clientCode || "—" }}</b
+                ><small
+                  >Keep this code available when contacting the clinic.</small
+                >
+              </div>
+            </section>
+            <section class="cp-stats" aria-label="My care overview">
+              <button
+                class="cp-stat"
+                type="button"
+                (click)="setSection('appointments')"
+              >
+                <span class="cp-stat-icon">▣</span
+                ><small>Upcoming appointments</small
+                ><strong>{{ upcomingAppointments.length }}</strong
+                ><span class="cp-stat-foot">View your schedule →</span></button
+              ><button
+                class="cp-stat"
+                type="button"
+                (click)="setSection('records')"
+              >
+                <span class="cp-stat-icon cp-icon-green">▤</span
+                ><small>Medical records</small
+                ><strong>{{ medicalRecords.length }}</strong
+                ><span class="cp-stat-foot"
+                  >Review visit summaries →</span
+                ></button
+              ><button
+                class="cp-stat"
+                type="button"
+                (click)="setSection('prescriptions')"
+              >
+                <span class="cp-stat-icon cp-icon-violet">＋</span
+                ><small>Prescriptions</small
+                ><strong>{{ prescriptions.length }}</strong
+                ><span class="cp-stat-foot">View prescribed medicines →</span>
+              </button>
+            </section>
+            <section class="cp-panel">
+              <div class="cp-panel-heading">
+                <div>
+                  <h2>Next appointments</h2>
+                  <p>Your upcoming scheduled visits.</p>
+                </div>
+                <button
+                  class="cp-link-button"
+                  type="button"
+                  (click)="setSection('appointments')"
+                >
+                  All appointments →
+                </button>
+              </div>
+              @if (upcomingAppointments.length) {
+                <div class="cp-table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>DATE & TIME</th>
+                        <th>DOCTOR</th>
+                        <th>STATUS</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (
+                        appointment of upcomingAppointments.slice(0, 5);
+                        track appointment.id
+                      ) {
+                        <tr>
+                          <td>
+                            <b>{{
+                              appointment.appointmentDatetime
+                                | date: "mediumDate"
+                            }}</b
+                            ><small>{{
+                              appointment.appointmentDatetime
+                                | date: "shortTime"
+                            }}</small>
+                          </td>
+                          <td>{{ appointment.doctorName }}</td>
+                          <td>
+                            <span
+                              class="cp-status"
+                              [ngClass]="statusClass(appointment.status)"
+                              >{{ statusLabel(appointment.status) }}</span
+                            >
+                          </td>
+                          <td>
+                            <button
+                              class="cp-table-action"
+                              type="button"
+                              (click)="openAppointment(appointment)"
+                            >
+                              Details
+                            </button>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <div class="cp-empty">
+                  <span>☼</span><b>No upcoming appointments</b
+                  ><small
+                    >When the clinic schedules a visit for you, it will appear
+                    here.</small
+                  >
+                </div>
+              }
+            </section>
+            <section class="cp-care-note">
+              <span class="cp-note-icon">♡</span>
+              <div>
+                <b>Your care information is personal</b
+                ><small
+                  >Only you and your authorized care team can access this
+                  portal.</small
+                >
+              </div>
+            </section>
+          }
+
+          @case ("appointments") {
+            <section class="cp-panel">
+              <div class="cp-panel-heading cp-toolbar">
+                <div>
+                  <h2>My appointments</h2>
+                  <p>{{ filteredAppointments.length }} appointments</p>
+                </div>
+                <div class="cp-tools">
+                  <label class="cp-search"
+                    ><span aria-hidden="true">⌕</span
+                    ><input
+                      type="search"
+                      aria-label="Search appointments"
+                      placeholder="Doctor name or appointment number"
+                      [value]="searchTerm"
+                      (input)="searchTerm = $any($event.target).value" /></label
+                  ><select
+                    class="cp-filter"
+                    aria-label="Filter by appointment status"
+                    [value]="statusFilter"
+                    (change)="statusFilter = $any($event.target).value"
+                  >
+                    <option value="all">All statuses</option>
+                    <option value="0">Scheduled</option>
+                    <option value="1">Postponed</option>
+                    <option value="2">Cancelled</option>
+                    <option value="3">Completed</option>
+                  </select>
+                </div>
+              </div>
+              @if (filteredAppointments.length) {
+                <div class="cp-table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>DATE & TIME</th>
+                        <th>DOCTOR</th>
+                        <th>STATUS</th>
+                        <th>RESCHEDULE REASON</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (
+                        appointment of filteredAppointments;
+                        track appointment.id
+                      ) {
+                        <tr>
+                          <td>
+                            <b>{{
+                              appointment.appointmentDatetime
+                                | date: "mediumDate"
+                            }}</b
+                            ><small>{{
+                              appointment.appointmentDatetime
+                                | date: "shortTime"
+                            }}</small>
+                          </td>
+                          <td>{{ appointment.doctorName }}</td>
+                          <td>
+                            <span
+                              class="cp-status"
+                              [ngClass]="statusClass(appointment.status)"
+                              >{{ statusLabel(appointment.status) }}</span
+                            >
+                          </td>
+                          <td class="cp-reason">
+                            {{ appointment.postponeReason || "—" }}
+                          </td>
+                          <td>
+                            <button
+                              class="cp-table-action"
+                              type="button"
+                              (click)="openAppointment(appointment)"
+                            >
+                              Details
+                            </button>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <div class="cp-empty">
+                  <b>No appointments found</b
+                  ><small>Try a different search or status filter.</small>
+                </div>
+              }
+            </section>
+          }
+
+          @case ("records") {
+            <section class="cp-panel">
+              <div class="cp-panel-heading cp-toolbar">
+                <div>
+                  <h2>Medical records</h2>
+                  <p>{{ filteredMedicalRecords.length }} visit summaries</p>
+                </div>
+                <label class="cp-search"
+                  ><span aria-hidden="true">⌕</span
+                  ><input
+                    type="search"
+                    aria-label="Search medical records"
+                    placeholder="Diagnosis, doctor, or department"
+                    [value]="searchTerm"
+                    (input)="searchTerm = $any($event.target).value"
+                /></label>
+              </div>
+              @if (filteredMedicalRecords.length) {
+                <div class="cp-record-grid">
+                  @for (record of filteredMedicalRecords; track record.id) {
+                    <article class="cp-record-card">
+                      <div class="cp-record-top">
+                        <span class="cp-record-icon">▤</span
+                        ><span>{{
+                          record.appointmentDatetime | date: "mediumDate"
+                        }}</span>
+                      </div>
+                      <span class="cp-eyebrow">{{
+                        record.departmentName
+                      }}</span>
+                      <h3>{{ record.diagnosis || "Visit summary" }}</h3>
+                      <p class="cp-record-doctor">
+                        Dr. {{ record.doctorName }}
+                      </p>
+                      @if (record.visitDescription) {
+                        <div class="cp-record-field">
+                          <small>Visit summary</small>
+                          <p>{{ record.visitDescription }}</p>
+                        </div>
+                      }
+                      @if (record.patientInstructions) {
+                        <div class="cp-record-field cp-instructions">
+                          <small>Instructions for you</small>
+                          <p>{{ record.patientInstructions }}</p>
+                        </div>
+                      }
+                      <button
+                        class="cp-record-link"
+                        type="button"
+                        (click)="openRecordAppointment(record)"
+                      >
+                        View appointment details →
+                      </button>
+                    </article>
+                  }
+                </div>
+              } @else {
+                <div class="cp-empty">
+                  <span>▤</span><b>No medical records yet</b
+                  ><small
+                    >Visit summaries will appear here after your doctor adds
+                    them.</small
+                  >
+                </div>
+              }
+            </section>
+          }
+
+          @case ("prescriptions") {
+            <section class="cp-panel">
+              <div class="cp-panel-heading cp-toolbar">
+                <div>
+                  <h2>Prescriptions</h2>
+                  <p>{{ filteredPrescriptions.length }} prescription records</p>
+                </div>
+                <label class="cp-search"
+                  ><span aria-hidden="true">⌕</span
+                  ><input
+                    type="search"
+                    aria-label="Search prescriptions"
+                    placeholder="Medication, dosage, or frequency"
+                    [value]="searchTerm"
+                    (input)="searchTerm = $any($event.target).value"
+                /></label>
+              </div>
+              @if (filteredPrescriptions.length) {
+                <div class="cp-prescription-grid">
+                  @for (
+                    prescription of filteredPrescriptions;
+                    track prescription
+                  ) {
+                    <article class="cp-prescription-card">
+                      <header>
+                        <span class="cp-prescription-icon">＋</span
+                        ><span
+                          ><small>PRESCRIBED</small
+                          ><b>{{
+                            prescription.createdAt | date: "mediumDate"
+                          }}</b></span
+                        ><span class="cp-count-pill"
+                          >{{ prescription.items.length }}
+                          {{
+                            prescription.items.length === 1
+                              ? "medicine"
+                              : "medicines"
+                          }}</span
+                        >
+                      </header>
+                      @for (item of prescription.items; track item) {
+                        <div class="cp-medicine">
+                          <div class="cp-medicine-title">
+                            <b>{{ item.medicationName }}</b>
+                          </div>
+                          <div class="cp-medicine-details">
+                            <span
+                              ><small>Dosage</small
+                              ><b>{{ item.dosage }}</b></span
+                            ><span
+                              ><small>Frequency</small
+                              ><b>{{ item.frequency }}</b></span
+                            ><span
+                              ><small>Start date</small
+                              ><b>{{
+                                item.startDate | date: "mediumDate"
+                              }}</b></span
+                            ><span
+                              ><small>End date</small
+                              ><b>{{
+                                item.endDate
+                                  ? (item.endDate | date: "mediumDate")
+                                  : "As directed"
+                              }}</b></span
+                            >
+                          </div>
+                          @if (item.specialInstructions) {
+                            <p class="cp-med-instructions">
+                              <b>Instructions:</b>
+                              {{ item.specialInstructions }}
+                            </p>
+                          }
+                        </div>
+                      }
+                    </article>
+                  }
+                </div>
+              } @else {
+                <div class="cp-empty">
+                  <span>＋</span><b>No prescriptions found</b
+                  ><small
+                    >Prescriptions from your doctor will appear here.</small
+                  >
+                </div>
+              }
+            </section>
+          }
+
+          @case ("account") {
+            <div class="cp-account-grid">
+              <section class="cp-panel cp-account-card">
+                <div class="cp-panel-heading">
+                  <div>
+                    <h2>Personal information</h2>
+                    <p>Your registered patient profile.</p>
+                  </div>
+                </div>
+                <div class="cp-account-avatar">
+                  {{ (profile?.firstName ?? "C").charAt(0).toUpperCase() }}
+                </div>
+                <dl>
+                  <div>
+                    <dt>Full name</dt>
+                    <dd>{{ profile?.fullName }}</dd>
+                  </div>
+                  <div>
+                    <dt>Client code</dt>
+                    <dd>{{ profile?.clientCode }}</dd>
+                  </div>
+                  <div>
+                    <dt>Email</dt>
+                    <dd>{{ profile?.email || "—" }}</dd>
+                  </div>
+                  <div>
+                    <dt>Phone</dt>
+                    <dd>{{ profile?.phone || "—" }}</dd>
+                  </div>
+                  <div>
+                    <dt>Date of birth</dt>
+                    <dd>
+                      {{
+                        profile?.dateOfBirth
+                          ? (profile.dateOfBirth | date: "mediumDate")
+                          : "—"
+                      }}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Gender</dt>
+                    <dd>{{ profile?.gender || "—" }}</dd>
+                  </div>
+                  <div>
+                    <dt>Address</dt>
+                    <dd>{{ profile?.address || "—" }}</dd>
+                  </div>
+                </dl>
+                <p class="cp-profile-help">
+                  To update your contact information, please contact the clinic.
+                </p>
+              </section>
+              <section class="cp-panel">
+                <div class="cp-panel-heading">
+                  <div>
+                    <h2>Change password</h2>
+                    <p>Use at least 8 characters for your new password.</p>
+                  </div>
+                </div>
+                @if (user?.mustChangePassword) {
+                  <div class="cp-password-warning">
+                    Your account requires a password change before you continue
+                    using the portal.
+                  </div>
+                }
+                <form
+                  class="cp-form"
+                  [formGroup]="passwordForm"
+                  (ngSubmit)="changePassword()"
+                >
+                  <label
+                    >Current password<input
+                      type="password"
+                      formControlName="currentPassword"
+                      autocomplete="current-password" /></label
+                  ><label
+                    >New password<input
+                      type="password"
+                      formControlName="newPassword"
+                      autocomplete="new-password" /></label
+                  ><label
+                    >Confirm new password<input
+                      type="password"
+                      formControlName="confirmPassword"
+                      autocomplete="new-password"
+                  /></label>
+                  @if (actionError) {
+                    <div class="cp-inline-error" role="alert">
+                      {{ actionError }}
+                    </div>
+                  }
+                  <button
+                    class="cp-primary"
+                    type="submit"
+                    [disabled]="isSaving"
+                  >
+                    {{ isSaving ? "Saving…" : "Update password" }}
+                  </button>
+                </form>
+              </section>
+            </div>
+          }
+        }
+      }
+      <footer class="cp-footer">
+        © 2026 Iqar Care <span>Your health, your care</span>
+      </footer>
+    </main>
+  </div>
+
+  @if (selectedAppointment) {
+    <div class="cp-backdrop">
+      <section
+        class="cp-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="appointment-title"
+      >
+        <header class="cp-modal-header">
+          <div>
+            <span class="cp-eyebrow"
+              >APPOINTMENT #{{ selectedAppointment.id }}</span
+            >
+            <h2 id="appointment-title">
+              Your visit with Dr. {{ selectedAppointment.doctorName }}
+            </h2>
+            <p>
+              {{ selectedAppointment.appointmentDatetime | date: "fullDate" }} ·
+              {{ selectedAppointment.appointmentDatetime | date: "shortTime" }}
+            </p>
+          </div>
+          <button
+            class="cp-close"
+            type="button"
+            aria-label="Close"
+            (click)="closeAppointment()"
+          >
+            ×
+          </button>
+        </header>
+        @if (isDetailsLoading) {
+          <div class="cp-state">
+            <span class="cp-spinner"></span>Loading appointment details…
+          </div>
+        } @else {
+          @if (actionError) {
+            <div class="cp-inline-error" role="alert">{{ actionError }}</div>
+          }
+          <div class="cp-detail-grid">
+            <div>
+              <small>Status</small
+              ><span
+                class="cp-status"
+                [ngClass]="statusClass(selectedAppointment.status)"
+                >{{ statusLabel(selectedAppointment.status) }}</span
+              >
+            </div>
+            <div>
+              <small>Doctor</small
+              ><b>Dr. {{ selectedAppointment.doctorName }}</b>
+            </div>
+            <div>
+              <small>Date and time</small
+              ><b>{{
+                selectedAppointment.appointmentDatetime | date: "medium"
+              }}</b>
+            </div>
+            <div>
+              <small>Appointment number</small
+              ><b>#{{ selectedAppointment.id }}</b>
+            </div>
+          </div>
+          @if (selectedAppointment.postponeReason) {
+            <div class="cp-reason-box">
+              <b>Reschedule information</b>
+              <p>{{ selectedAppointment.postponeReason }}</p>
+            </div>
+          }
+          <p class="cp-modal-note">
+            For scheduling changes or questions, please contact the clinic
+            reception.
+          </p>
+          <div class="cp-modal-actions">
+            <button
+              class="cp-secondary"
+              type="button"
+              (click)="closeAppointment()"
+            >
+              Close
+            </button>
+          </div>
+        }
+      </section>
+    </div>
+  }
+</div>

@@ -54,7 +54,9 @@ export class DoctorDashboardComponent {
     notes: ['', Validators.maxLength(1000)],
     patientInstructions: ['', Validators.maxLength(1000)],
   });
-  readonly prescriptionForm = this.fb.group({ items: this.fb.array([this.createPrescriptionItemForm()]) });
+  readonly prescriptionForm = this.fb.group({
+    items: this.fb.array([this.createPrescriptionItemForm()]),
+  });
   readonly passwordForm = this.fb.nonNullable.group({
     currentPassword: ['', Validators.required],
     newPassword: ['', [Validators.required, Validators.minLength(8)]],
@@ -75,35 +77,54 @@ export class DoctorDashboardComponent {
 
   get filteredAppointments(): DoctorAppointment[] {
     const search = this.searchTerm.trim().toLowerCase();
-    return this.appointments.filter((appointment) =>
-      !search || `${appointment.clientName} ${appointment.clientCode} ${appointment.id}`.toLowerCase().includes(search),
+    return this.appointments.filter(
+      (appointment) =>
+        !search ||
+        `${appointment.clientName} ${appointment.clientCode} ${appointment.id}`
+          .toLowerCase()
+          .includes(search),
     );
   }
 
   get todaysAppointments(): DoctorAppointment[] {
-    return this.appointments.filter((appointment) => this.toLocalDate(appointment.appointmentDatetime) === this.localDateToday());
+    return this.appointments.filter(
+      (appointment) =>
+        this.toLocalDate(appointment.appointmentDatetime) ===
+        this.localDateToday(),
+    );
   }
 
   get upcomingAppointments(): DoctorAppointment[] {
     const now = Date.now();
-    return this.appointments.filter((appointment) => appointment.status < 2 && new Date(appointment.appointmentDatetime).getTime() >= now);
+    return this.appointments.filter(
+      (appointment) =>
+        appointment.status < 2 &&
+        new Date(appointment.appointmentDatetime).getTime() >= now,
+    );
   }
 
   get completedAppointments(): number {
-    return this.appointments.filter((appointment) => appointment.status === 3).length;
+    return this.appointments.filter((appointment) => appointment.status === 3)
+      .length;
   }
 
   get selectedVisit() {
-    return this.patientHistory?.visits.find((visit) => visit.appointmentId === this.selectedAppointment?.id) ?? null;
+    return (
+      this.patientHistory?.visits.find(
+        (visit) => visit.appointmentId === this.selectedAppointment?.id,
+      ) ?? null
+    );
   }
 
   setSection(section: DoctorSection): void {
     if (this.user?.mustChangePassword && section !== 'account') {
       this.activeSection = 'account';
-      this.actionError = 'Change your temporary password before using the workspace.';
+      this.actionError =
+        'Change your temporary password before using the workspace.';
       return;
     }
-    const returnToOverview = section === 'overview' && this.activeSection === 'schedule';
+    const returnToOverview =
+      section === 'overview' && this.activeSection === 'schedule';
     this.activeSection = section;
     this.actionError = '';
     this.notice = '';
@@ -114,7 +135,10 @@ export class DoctorDashboardComponent {
   loadWorkspace(): void {
     this.isLoading = true;
     this.loadError = '';
-    forkJoin({ user: this.api.getCurrentUser(), appointments: this.api.getAppointments() }).subscribe({
+    forkJoin({
+      user: this.api.getCurrentUser(),
+      appointments: this.api.getAppointments(),
+    }).subscribe({
       next: ({ user, appointments }) => {
         this.user = user;
         this.appointments = appointments;
@@ -123,25 +147,41 @@ export class DoctorDashboardComponent {
       },
       error: (error: HttpErrorResponse) => {
         this.isLoading = false;
-        this.loadError = this.apiError(error, 'Your doctor workspace could not be loaded.');
+        this.loadError = this.apiError(
+          error,
+          'Your doctor workspace could not be loaded.',
+        );
       },
     });
   }
 
   loadAppointments(): void {
     this.isLoading = true;
-    const status = this.statusFilter === 'all' ? null : Number(this.statusFilter);
+    const status =
+      this.statusFilter === 'all' ? null : Number(this.statusFilter);
     this.api.getAppointments(this.selectedDate || undefined, status).subscribe({
-      next: (appointments) => { this.appointments = appointments; this.isLoading = false; },
+      next: (appointments) => {
+        this.appointments = appointments;
+        this.isLoading = false;
+      },
       error: (error: HttpErrorResponse) => {
         this.isLoading = false;
-        this.loadError = this.apiError(error, 'Appointments could not be loaded.');
+        this.loadError = this.apiError(
+          error,
+          'Appointments could not be loaded.',
+        );
       },
     });
   }
 
   openAppointment(appointment: DoctorAppointment): void {
-    this.selectedAppointment = { ...appointment, clientId: 0, doctorId: 0, doctorName: '', postponeReason: null };
+    this.selectedAppointment = {
+      ...appointment,
+      clientId: 0,
+      doctorId: 0,
+      doctorName: '',
+      postponeReason: null,
+    };
     this.patientHistory = null;
     this.isAppointmentLoading = true;
     this.isHistoryLoading = false;
@@ -160,31 +200,46 @@ export class DoctorDashboardComponent {
           error: (error: HttpErrorResponse) => {
             this.isAppointmentLoading = false;
             this.isHistoryLoading = false;
-            this.actionError = this.apiError(error, 'The patient history could not be loaded.');
+            this.actionError = this.apiError(
+              error,
+              'The patient history could not be loaded.',
+            );
           },
         });
       },
       error: (error: HttpErrorResponse) => {
         this.isAppointmentLoading = false;
-        this.actionError = this.apiError(error, 'Appointment details could not be loaded.');
+        this.actionError = this.apiError(
+          error,
+          'Appointment details could not be loaded.',
+        );
       },
     });
   }
 
   completeAppointment(appointment: DoctorAppointment): void {
     if (appointment.status > 1) return;
-    if (!window.confirm(`Mark the appointment for ${appointment.clientName} as completed?`)) return;
+    if (
+      !window.confirm(
+        `Mark the appointment for ${appointment.clientName} as completed?`,
+      )
+    )
+      return;
     this.isSaving = true;
     this.actionError = '';
     this.api.completeAppointment(appointment.id).subscribe({
       next: () => {
         this.isSaving = false;
-        this.appointments = this.appointments.map((item) => item.id === appointment.id ? { ...item, status: 3 } : item);
+        this.appointments = this.appointments.map((item) =>
+          item.id === appointment.id ? { ...item, status: 3 } : item,
+        );
         const selected = this.selectedAppointment;
-        if (selected?.id === appointment.id) this.selectedAppointment = { ...selected, status: 3 };
+        if (selected?.id === appointment.id)
+          this.selectedAppointment = { ...selected, status: 3 };
         this.notice = 'Appointment marked as completed.';
       },
-      error: (error: HttpErrorResponse) => this.failAction(error, 'Appointment could not be completed.'),
+      error: (error: HttpErrorResponse) =>
+        this.failAction(error, 'Appointment could not be completed.'),
     });
   }
 
@@ -201,7 +256,10 @@ export class DoctorDashboardComponent {
   }
 
   saveMedicalRecord(): void {
-    if (!this.selectedAppointment || this.recordForm.invalid) { this.recordForm.markAllAsTouched(); return; }
+    if (!this.selectedAppointment || this.recordForm.invalid) {
+      this.recordForm.markAllAsTouched();
+      return;
+    }
     const value = this.recordForm.getRawValue();
     const payload = {
       visitDescription: value.visitDescription.trim() || null,
@@ -218,16 +276,25 @@ export class DoctorDashboardComponent {
           this.patchCurrentRecord({ ...existingRecord, ...payload });
           this.finishRecordAction('Medical record updated.');
         },
-        error: (error: HttpErrorResponse) => this.failAction(error, 'Medical record could not be updated.'),
+        error: (error: HttpErrorResponse) =>
+          this.failAction(error, 'Medical record could not be updated.'),
       });
     } else {
-      this.api.createMedicalRecord(this.selectedAppointment.id, payload).subscribe({
-        next: ({ id }) => {
-          this.patchCurrentRecord({ id, createdAt: new Date().toISOString(), ...payload, prescriptions: [] });
-          this.finishRecordAction('Medical record created.');
-        },
-        error: (error: HttpErrorResponse) => this.failAction(error, 'Medical record could not be created.'),
-      });
+      this.api
+        .createMedicalRecord(this.selectedAppointment.id, payload)
+        .subscribe({
+          next: ({ id }) => {
+            this.patchCurrentRecord({
+              id,
+              createdAt: new Date().toISOString(),
+              ...payload,
+              prescriptions: [],
+            });
+            this.finishRecordAction('Medical record created.');
+          },
+          error: (error: HttpErrorResponse) =>
+            this.failAction(error, 'Medical record could not be created.'),
+        });
     }
   }
 
@@ -243,13 +310,21 @@ export class DoctorDashboardComponent {
   }
 
   removePrescriptionItem(index: number): void {
-    if (this.prescriptionItems.length > 1) this.prescriptionItems.removeAt(index);
+    if (this.prescriptionItems.length > 1)
+      this.prescriptionItems.removeAt(index);
   }
 
   savePrescription(): void {
     const record = this.selectedVisit?.medicalRecord;
-    if (!record) { this.actionError = 'Save the medical record before adding a prescription.'; return; }
-    if (this.prescriptionForm.invalid) { this.prescriptionForm.markAllAsTouched(); return; }
+    if (!record) {
+      this.actionError =
+        'Save the medical record before adding a prescription.';
+      return;
+    }
+    if (this.prescriptionForm.invalid) {
+      this.prescriptionForm.markAllAsTouched();
+      return;
+    }
     const values = this.prescriptionItems.getRawValue();
     const items: PrescriptionItem[] = values.map((item) => ({
       medicationName: item.medicationName.trim(),
@@ -263,38 +338,66 @@ export class DoctorDashboardComponent {
     this.actionError = '';
     this.api.addPrescription(record.id, items).subscribe({
       next: () => {
-        this.patchCurrentRecord({ ...record, prescriptions: [...record.prescriptions, { createdAt: new Date().toISOString(), items }] });
+        this.patchCurrentRecord({
+          ...record,
+          prescriptions: [
+            ...record.prescriptions,
+            { createdAt: new Date().toISOString(), items },
+          ],
+        });
         this.isSaving = false;
         this.activeModal = 'appointment';
         this.notice = 'Prescription saved.';
       },
-      error: (error: HttpErrorResponse) => this.failAction(error, 'Prescription could not be saved.'),
+      error: (error: HttpErrorResponse) =>
+        this.failAction(error, 'Prescription could not be saved.'),
     });
   }
 
   changePassword(): void {
-    if (this.passwordForm.invalid) { this.passwordForm.markAllAsTouched(); return; }
-    const { currentPassword, newPassword, confirmPassword } = this.passwordForm.getRawValue();
-    if (newPassword !== confirmPassword) { this.actionError = 'The new passwords do not match.'; return; }
+    if (this.passwordForm.invalid) {
+      this.passwordForm.markAllAsTouched();
+      return;
+    }
+    const { currentPassword, newPassword, confirmPassword } =
+      this.passwordForm.getRawValue();
+    if (newPassword !== confirmPassword) {
+      this.actionError = 'The new passwords do not match.';
+      return;
+    }
     this.isSaving = true;
     this.actionError = '';
     this.api.changePassword(currentPassword, newPassword).subscribe({
       next: () => {
         this.isSaving = false;
-        this.passwordForm.reset({ currentPassword: '', newPassword: '', confirmPassword: '' });
+        this.passwordForm.reset({
+          currentPassword: '',
+          newPassword: '',
+          confirmPassword: '',
+        });
         if (this.user) this.user = { ...this.user, mustChangePassword: false };
         this.notice = 'Your password was changed successfully.';
       },
-      error: (error: HttpErrorResponse) => this.failAction(error, 'Password could not be changed.'),
+      error: (error: HttpErrorResponse) =>
+        this.failAction(error, 'Password could not be changed.'),
     });
   }
 
   statusLabel(status: number): string {
-    return ['Scheduled', 'Postponed', 'Cancelled', 'Completed'][status] ?? 'Unknown';
+    return (
+      ['Scheduled', 'Postponed', 'Cancelled', 'Completed'][status] ?? 'Unknown'
+    );
   }
 
   statusClass(status: number): string {
-    return ['dc-status-scheduled', 'dc-status-postponed', 'dc-status-cancelled', 'dc-status-completed'][status] ?? '';
+    return (
+      [
+        'dc-status-scheduled',
+        'dc-status-postponed',
+        'dc-status-cancelled',
+        'dc-status-completed',
+      ][status] ?? ''
+    );
   }
 
   closeModal(): void {
@@ -322,7 +425,9 @@ export class DoctorDashboardComponent {
   }
 
   private patchCurrentRecord(record: MedicalRecordHistory): void {
-    const visit = this.patientHistory?.visits.find((item) => item.appointmentId === this.selectedAppointment?.id);
+    const visit = this.patientHistory?.visits.find(
+      (item) => item.appointmentId === this.selectedAppointment?.id,
+    );
     if (visit) visit.medicalRecord = record;
   }
 
@@ -339,7 +444,8 @@ export class DoctorDashboardComponent {
   }
 
   private apiError(error: HttpErrorResponse, fallback: string): string {
-    if (error.status === 0) return 'Cannot reach the API. Check the API process, CORS, and HTTPS certificate.';
+    if (error.status === 0)
+      return 'Cannot reach the API. Check the API process, CORS, and HTTPS certificate.';
     if (error.status === 401) return 'Your session expired. Sign in again.';
     return error.error?.detail ?? error.error?.title ?? fallback;
   }

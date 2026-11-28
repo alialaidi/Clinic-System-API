@@ -60,11 +60,16 @@ export class AuthService {
 
   getRoleRoute(role: string): string | null {
     switch (role.toLowerCase()) {
-      case 'admin': return '/admin';
-      case 'receptionist': return '/reception';
-      case 'doctor': return '/doctor';
-      case 'client': return '/client';
-      default: return null;
+      case 'admin':
+        return '/admin';
+      case 'receptionist':
+        return '/reception';
+      case 'doctor':
+        return '/doctor';
+      case 'client':
+        return '/client';
+      default:
+        return null;
     }
   }
 

@@ -1,152 +1,1242 @@
 <div class="rp-root">
   <div class="rp-shell">
     <aside class="rp-sidebar">
-      <a class="rp-brand" routerLink="/reception" aria-label="Iqar Care receptionist home"><span class="rp-brand-mark">+</span><span>Iqar <b>Care</b></span></a>
+      <a
+        class="rp-brand"
+        routerLink="/reception"
+        aria-label="Iqar Care receptionist home"
+        ><span class="rp-brand-mark">+</span><span>Iqar <b>Care</b></span></a
+      >
       <span class="rp-nav-label">FRONT DESK</span>
-      <button class="rp-nav-item" [class.rp-active]="activeSection === 'overview'" (click)="setSection('overview')"><span>▦</span> Overview</button>
-      <button class="rp-nav-item" [class.rp-active]="activeSection === 'appointments'" (click)="setSection('appointments')"><span>▣</span> Appointments</button>
-      <button class="rp-nav-item" [class.rp-active]="activeSection === 'patients'" (click)="setSection('patients')"><span>♙</span> Patients</button>
-      <button class="rp-nav-item" [class.rp-active]="activeSection === 'payments'" (click)="setSection('payments')"><span>＄</span> Payments</button>
+      <button
+        class="rp-nav-item"
+        [class.rp-active]="activeSection === 'overview'"
+        (click)="setSection('overview')"
+      >
+        <span>▦</span> Overview
+      </button>
+      <button
+        class="rp-nav-item"
+        [class.rp-active]="activeSection === 'appointments'"
+        (click)="setSection('appointments')"
+      >
+        <span>▣</span> Appointments
+      </button>
+      <button
+        class="rp-nav-item"
+        [class.rp-active]="activeSection === 'patients'"
+        (click)="setSection('patients')"
+      >
+        <span>♙</span> Patients
+      </button>
+      <button
+        class="rp-nav-item"
+        [class.rp-active]="activeSection === 'payments'"
+        (click)="setSection('payments')"
+      >
+        <span>＄</span> Payments
+      </button>
       <span class="rp-nav-label rp-nav-group">ACCOUNT</span>
-      <button class="rp-nav-item" [class.rp-active]="activeSection === 'account'" (click)="setSection('account')"><span>◉</span> My account</button>
+      <button
+        class="rp-nav-item"
+        [class.rp-active]="activeSection === 'account'"
+        (click)="setSection('account')"
+      >
+        <span>◉</span> My account
+      </button>
       <div class="rp-sidebar-bottom">
-        <div class="rp-profile"><span class="rp-avatar">{{ (user?.firstName ?? 'R').charAt(0).toUpperCase() }}</span><span><b>{{ user?.firstName || 'Receptionist' }}</b><small>{{ user?.email || '' }}</small></span></div>
-        <button class="rp-signout" type="button" (click)="signOut()">↪ <span>Sign out</span></button>
+        <div class="rp-profile">
+          <span class="rp-avatar">{{
+            (user?.firstName ?? "R").charAt(0).toUpperCase()
+          }}</span
+          ><span
+            ><b>{{ user?.firstName || "Receptionist" }}</b
+            ><small>{{ user?.email || "" }}</small></span
+          >
+        </div>
+        <button class="rp-signout" type="button" (click)="signOut()">
+          ↪ <span>Sign out</span>
+        </button>
       </div>
     </aside>
 
     <main class="rp-main">
-      <header class="rp-topbar"><div>Reception workspace <span>/</span> {{ sectionTitle }}</div><div class="rp-top-user"><i></i> Iqar Care</div></header>
+      <header class="rp-topbar">
+        <div>Reception workspace <span>/</span> {{ sectionTitle }}</div>
+        <div class="rp-top-user"><i></i> Iqar Care</div>
+      </header>
       <section class="rp-heading">
-        <div><span class="rp-eyebrow">RECEPTION WORKSPACE</span><h1>{{ activeSection === 'overview' ? 'Hello, ' + (user?.firstName || 'there') : sectionTitle }}</h1><p>{{ sectionDescription }}</p></div>
+        <div>
+          <span class="rp-eyebrow">RECEPTION WORKSPACE</span>
+          <h1>
+            {{
+              activeSection === "overview"
+                ? "Hello, " + (user?.firstName || "there")
+                : sectionTitle
+            }}
+          </h1>
+          <p>{{ sectionDescription }}</p>
+        </div>
         <div class="rp-heading-actions">
-          @if (activeSection === 'patients') { <button class="rp-primary" type="button" (click)="openClientCreate()">＋ Add patient</button> }
-          @if (activeSection === 'appointments') { <button class="rp-primary" type="button" (click)="openAppointmentCreate()">＋ Schedule appointment</button> }
-          <button class="rp-secondary" type="button" (click)="loadWorkspace()" [disabled]="isLoading"><span>↻</span> Refresh</button>
+          @if (activeSection === "patients") {
+            <button
+              class="rp-primary"
+              type="button"
+              (click)="openClientCreate()"
+            >
+              ＋ Add patient
+            </button>
+          }
+          @if (activeSection === "appointments") {
+            <button
+              class="rp-primary"
+              type="button"
+              (click)="openAppointmentCreate()"
+            >
+              ＋ Schedule appointment
+            </button>
+          }
+          <button
+            class="rp-secondary"
+            type="button"
+            (click)="loadWorkspace()"
+            [disabled]="isLoading"
+          >
+            <span>↻</span> Refresh
+          </button>
         </div>
       </section>
 
-      @if (notice) { <div class="rp-notice rp-success" role="status">{{ notice }}</div> }
-      @if (actionError && !activeModal) { <div class="rp-notice rp-error" role="alert">{{ actionError }}</div> }
+      @if (notice) {
+        <div class="rp-notice rp-success" role="status">{{ notice }}</div>
+      }
+      @if (actionError && !activeModal) {
+        <div class="rp-notice rp-error" role="alert">{{ actionError }}</div>
+      }
       @if (isLoading) {
-        <div class="rp-state" role="status" aria-live="polite"><span class="rp-spinner"></span>Loading your workspace…</div>
+        <div class="rp-state" role="status" aria-live="polite">
+          <span class="rp-spinner"></span>Loading your workspace…
+        </div>
       } @else if (loadError) {
-        <div class="rp-state rp-load-error" role="alert">{{ loadError }} <button class="rp-secondary" type="button" (click)="loadWorkspace()">Try again</button></div>
+        <div class="rp-state rp-load-error" role="alert">
+          {{ loadError }}
+          <button class="rp-secondary" type="button" (click)="loadWorkspace()">
+            Try again
+          </button>
+        </div>
       } @else {
         @switch (activeSection) {
-          @case ('overview') {
+          @case ("overview") {
             <section class="rp-stats" aria-label="Reception overview">
-              <button class="rp-stat" type="button" (click)="setSection('appointments')"><span class="rp-stat-icon">▣</span><small>Appointments today</small><strong>{{ todayAppointments.length }}</strong><span class="rp-stat-foot">Open appointment desk →</span></button>
-              <button class="rp-stat" type="button" (click)="setSection('appointments')"><span class="rp-stat-icon rp-icon-green">◷</span><small>Upcoming visits</small><strong>{{ upcomingAppointments.length }}</strong><span class="rp-stat-foot">Scheduled and postponed →</span></button>
-              <button class="rp-stat" type="button" (click)="setSection('patients')"><span class="rp-stat-icon rp-icon-violet">♙</span><small>Registered patients</small><strong>{{ clients.length }}</strong><span class="rp-stat-foot">View patient list →</span></button>
-              <button class="rp-stat" type="button" (click)="setSection('payments')"><span class="rp-stat-icon rp-icon-amber">＄</span><small>Payments recorded</small><strong>{{ payments.length }}</strong><span class="rp-stat-foot">{{ totalPayments | currency:'JOD':'code':'1.2-2' }} total →</span></button>
+              <button
+                class="rp-stat"
+                type="button"
+                (click)="setSection('appointments')"
+              >
+                <span class="rp-stat-icon">▣</span
+                ><small>Appointments today</small
+                ><strong>{{ todayAppointments.length }}</strong
+                ><span class="rp-stat-foot">Open appointment desk →</span>
+              </button>
+              <button
+                class="rp-stat"
+                type="button"
+                (click)="setSection('appointments')"
+              >
+                <span class="rp-stat-icon rp-icon-green">◷</span
+                ><small>Upcoming visits</small
+                ><strong>{{ upcomingAppointments.length }}</strong
+                ><span class="rp-stat-foot">Scheduled and postponed →</span>
+              </button>
+              <button
+                class="rp-stat"
+                type="button"
+                (click)="setSection('patients')"
+              >
+                <span class="rp-stat-icon rp-icon-violet">♙</span
+                ><small>Registered patients</small
+                ><strong>{{ clients.length }}</strong
+                ><span class="rp-stat-foot">View patient list →</span>
+              </button>
+              <button
+                class="rp-stat"
+                type="button"
+                (click)="setSection('payments')"
+              >
+                <span class="rp-stat-icon rp-icon-amber">＄</span
+                ><small>Payments recorded</small
+                ><strong>{{ payments.length }}</strong
+                ><span class="rp-stat-foot"
+                  >{{
+                    totalPayments | currency: "JOD" : "code" : "1.2-2"
+                  }}
+                  total →</span
+                >
+              </button>
             </section>
             <section class="rp-panel">
-              <div class="rp-panel-heading"><div><h2>Today’s appointments</h2><p>Keep track of the next patients arriving at the clinic.</p></div><button class="rp-link-button" type="button" (click)="setSection('appointments')">View schedule →</button></div>
+              <div class="rp-panel-heading">
+                <div>
+                  <h2>Today’s appointments</h2>
+                  <p>Keep track of the next patients arriving at the clinic.</p>
+                </div>
+                <button
+                  class="rp-link-button"
+                  type="button"
+                  (click)="setSection('appointments')"
+                >
+                  View schedule →
+                </button>
+              </div>
               @if (todayAppointments.length) {
-                <div class="rp-table-wrap"><table><thead><tr><th>TIME</th><th>PATIENT</th><th>DOCTOR</th><th>STATUS</th><th></th></tr></thead><tbody>
-                  @for (appointment of todayAppointments.slice(0, 6); track appointment.id) {
-                    <tr><td class="rp-time">{{ appointment.appointmentDatetime | date:'shortTime' }}</td><td><b>{{ appointment.clientName }}</b><small>{{ appointment.clientCode }}</small></td><td>{{ appointment.doctorName }}</td><td><span class="rp-status" [ngClass]="statusClass(appointment.status)">{{ statusLabel(appointment.status) }}</span></td><td><button class="rp-table-action" type="button" (click)="openAppointmentDetails(appointment)">Details</button></td></tr>
-                  }
-                </tbody></table></div>
-              } @else { <div class="rp-empty"><span>☼</span><b>No appointments today</b><small>Your schedule is clear for today.</small><button class="rp-primary" type="button" (click)="openAppointmentCreate()">Schedule an appointment</button></div> }
+                <div class="rp-table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>TIME</th>
+                        <th>PATIENT</th>
+                        <th>DOCTOR</th>
+                        <th>STATUS</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (
+                        appointment of todayAppointments.slice(0, 6);
+                        track appointment.id
+                      ) {
+                        <tr>
+                          <td class="rp-time">
+                            {{
+                              appointment.appointmentDatetime
+                                | date: "shortTime"
+                            }}
+                          </td>
+                          <td>
+                            <b>{{ appointment.clientName }}</b
+                            ><small>{{ appointment.clientCode }}</small>
+                          </td>
+                          <td>{{ appointment.doctorName }}</td>
+                          <td>
+                            <span
+                              class="rp-status"
+                              [ngClass]="statusClass(appointment.status)"
+                              >{{ statusLabel(appointment.status) }}</span
+                            >
+                          </td>
+                          <td>
+                            <button
+                              class="rp-table-action"
+                              type="button"
+                              (click)="openAppointmentDetails(appointment)"
+                            >
+                              Details
+                            </button>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <div class="rp-empty">
+                  <span>☼</span><b>No appointments today</b
+                  ><small>Your schedule is clear for today.</small
+                  ><button
+                    class="rp-primary"
+                    type="button"
+                    (click)="openAppointmentCreate()"
+                  >
+                    Schedule an appointment
+                  </button>
+                </div>
+              }
             </section>
-            <section class="rp-panel rp-quick-panel"><div><span class="rp-eyebrow">QUICK ACTION</span><h2>Help a new patient get started</h2><p>Register a patient profile and create a temporary sign-in for their care account.</p></div><button class="rp-primary" type="button" (click)="openClientCreate()">＋ Register patient</button></section>
+            <section class="rp-panel rp-quick-panel">
+              <div>
+                <span class="rp-eyebrow">QUICK ACTION</span>
+                <h2>Help a new patient get started</h2>
+                <p>
+                  Register a patient profile and create a temporary sign-in for
+                  their care account.
+                </p>
+              </div>
+              <button
+                class="rp-primary"
+                type="button"
+                (click)="openClientCreate()"
+              >
+                ＋ Register patient
+              </button>
+            </section>
           }
 
-          @case ('appointments') {
+          @case ("appointments") {
             <section class="rp-panel">
-              <div class="rp-panel-heading rp-toolbar"><div><h2>Appointment schedule</h2><p>{{ filteredAppointments.length }} appointments</p></div><div class="rp-tools"><label class="rp-search"><span aria-hidden="true">⌕</span><input type="search" aria-label="Search appointments" placeholder="Patient, doctor, or code" [value]="searchTerm" (input)="searchTerm = $any($event.target).value" /></label><select class="rp-filter" aria-label="Filter by appointment status" [value]="statusFilter" (change)="statusFilter = $any($event.target).value"><option value="all">All statuses</option><option value="0">Scheduled</option><option value="1">Postponed</option><option value="2">Cancelled</option><option value="3">Completed</option></select></div></div>
+              <div class="rp-panel-heading rp-toolbar">
+                <div>
+                  <h2>Appointment schedule</h2>
+                  <p>{{ filteredAppointments.length }} appointments</p>
+                </div>
+                <div class="rp-tools">
+                  <label class="rp-search"
+                    ><span aria-hidden="true">⌕</span
+                    ><input
+                      type="search"
+                      aria-label="Search appointments"
+                      placeholder="Patient, doctor, or code"
+                      [value]="searchTerm"
+                      (input)="searchTerm = $any($event.target).value" /></label
+                  ><select
+                    class="rp-filter"
+                    aria-label="Filter by appointment status"
+                    [value]="statusFilter"
+                    (change)="statusFilter = $any($event.target).value"
+                  >
+                    <option value="all">All statuses</option>
+                    <option value="0">Scheduled</option>
+                    <option value="1">Postponed</option>
+                    <option value="2">Cancelled</option>
+                    <option value="3">Completed</option>
+                  </select>
+                </div>
+              </div>
               @if (filteredAppointments.length) {
-                <div class="rp-table-wrap"><table><thead><tr><th>DATE & TIME</th><th>PATIENT</th><th>DOCTOR</th><th>STATUS</th><th>REASON</th><th>ACTIONS</th></tr></thead><tbody>
-                  @for (appointment of filteredAppointments; track appointment.id) {
-                    <tr><td><b>{{ appointment.appointmentDatetime | date:'mediumDate' }}</b><small>{{ appointment.appointmentDatetime | date:'shortTime' }}</small></td><td><b>{{ appointment.clientName }}</b><small>{{ appointment.clientCode }}</small></td><td>{{ appointment.doctorName }}</td><td><span class="rp-status" [ngClass]="statusClass(appointment.status)">{{ statusLabel(appointment.status) }}</span></td><td class="rp-reason">{{ appointment.postponeReason || '—' }}</td><td><div class="rp-actions"><button class="rp-table-action" type="button" (click)="openAppointmentDetails(appointment)">Details</button>@if (appointment.status < 2) { <button class="rp-table-action" type="button" (click)="openPostpone(appointment)">Reschedule</button><button class="rp-table-action rp-danger-action" type="button" (click)="cancelAppointment(appointment)">Cancel</button> }</div></td></tr>
-                  }
-                </tbody></table></div>
-              } @else { <div class="rp-empty"><b>No appointments found</b><small>Change the search or status filter, or schedule a new visit.</small></div> }
+                <div class="rp-table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>DATE & TIME</th>
+                        <th>PATIENT</th>
+                        <th>DOCTOR</th>
+                        <th>STATUS</th>
+                        <th>REASON</th>
+                        <th>ACTIONS</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (
+                        appointment of filteredAppointments;
+                        track appointment.id
+                      ) {
+                        <tr>
+                          <td>
+                            <b>{{
+                              appointment.appointmentDatetime
+                                | date: "mediumDate"
+                            }}</b
+                            ><small>{{
+                              appointment.appointmentDatetime
+                                | date: "shortTime"
+                            }}</small>
+                          </td>
+                          <td>
+                            <b>{{ appointment.clientName }}</b
+                            ><small>{{ appointment.clientCode }}</small>
+                          </td>
+                          <td>{{ appointment.doctorName }}</td>
+                          <td>
+                            <span
+                              class="rp-status"
+                              [ngClass]="statusClass(appointment.status)"
+                              >{{ statusLabel(appointment.status) }}</span
+                            >
+                          </td>
+                          <td class="rp-reason">
+                            {{ appointment.postponeReason || "—" }}
+                          </td>
+                          <td>
+                            <div class="rp-actions">
+                              <button
+                                class="rp-table-action"
+                                type="button"
+                                (click)="openAppointmentDetails(appointment)"
+                              >
+                                Details
+                              </button>
+                              @if (appointment.status < 2) {
+                                <button
+                                  class="rp-table-action"
+                                  type="button"
+                                  (click)="openPostpone(appointment)"
+                                >
+                                  Reschedule</button
+                                ><button
+                                  class="rp-table-action rp-danger-action"
+                                  type="button"
+                                  (click)="cancelAppointment(appointment)"
+                                >
+                                  Cancel
+                                </button>
+                              }
+                            </div>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <div class="rp-empty">
+                  <b>No appointments found</b
+                  ><small
+                    >Change the search or status filter, or schedule a new
+                    visit.</small
+                  >
+                </div>
+              }
             </section>
           }
 
-          @case ('patients') {
+          @case ("patients") {
             <section class="rp-panel">
-              <div class="rp-panel-heading rp-toolbar"><div><h2>Patient directory</h2><p>{{ filteredClients.length }} patients</p></div><label class="rp-search"><span aria-hidden="true">⌕</span><input type="search" aria-label="Search patients" placeholder="Search name, email, phone, or code" [value]="searchTerm" (input)="searchTerm = $any($event.target).value" /></label></div>
-              <form class="rp-code-lookup" (submit)="$event.preventDefault(); lookupClientByCode()"><div><b>Find a patient by code</b><small>Use the patient code printed on their account details.</small></div><input type="text" aria-label="Patient code" placeholder="For example, C000123" [value]="codeLookup" (input)="codeLookup = $any($event.target).value" /><button class="rp-secondary" type="submit">Find patient</button></form>
-              @if (codeLookupError) { <p class="rp-inline-error" role="alert">{{ codeLookupError }}</p> }
-              @if (codeLookupClient) { <div class="rp-lookup-result"><span class="rp-avatar">{{ codeLookupClient.firstName.charAt(0) }}</span><span><b>{{ codeLookupClient.fullName }}</b><small>{{ codeLookupClient.clientCode }} · {{ codeLookupClient.phone }}</small></span><button class="rp-table-action" type="button" (click)="openClientEdit(codeLookupClient)">Open profile</button></div> }
+              <div class="rp-panel-heading rp-toolbar">
+                <div>
+                  <h2>Patient directory</h2>
+                  <p>{{ filteredClients.length }} patients</p>
+                </div>
+                <label class="rp-search"
+                  ><span aria-hidden="true">⌕</span
+                  ><input
+                    type="search"
+                    aria-label="Search patients"
+                    placeholder="Search name, email, phone, or code"
+                    [value]="searchTerm"
+                    (input)="searchTerm = $any($event.target).value"
+                /></label>
+              </div>
+              <form
+                class="rp-code-lookup"
+                (submit)="$event.preventDefault(); lookupClientByCode()"
+              >
+                <div>
+                  <b>Find a patient by code</b
+                  ><small
+                    >Use the patient code printed on their account
+                    details.</small
+                  >
+                </div>
+                <input
+                  type="text"
+                  aria-label="Patient code"
+                  placeholder="For example, C000123"
+                  [value]="codeLookup"
+                  (input)="codeLookup = $any($event.target).value"
+                /><button class="rp-secondary" type="submit">
+                  Find patient
+                </button>
+              </form>
+              @if (codeLookupError) {
+                <p class="rp-inline-error" role="alert">
+                  {{ codeLookupError }}
+                </p>
+              }
+              @if (codeLookupClient) {
+                <div class="rp-lookup-result">
+                  <span class="rp-avatar">{{
+                    codeLookupClient.firstName.charAt(0)
+                  }}</span
+                  ><span
+                    ><b>{{ codeLookupClient.fullName }}</b
+                    ><small
+                      >{{ codeLookupClient.clientCode }} ·
+                      {{ codeLookupClient.phone }}</small
+                    ></span
+                  ><button
+                    class="rp-table-action"
+                    type="button"
+                    (click)="openClientEdit(codeLookupClient)"
+                  >
+                    Open profile
+                  </button>
+                </div>
+              }
               @if (filteredClients.length) {
-                <div class="rp-table-wrap"><table><thead><tr><th>PATIENT</th><th>CLIENT CODE</th><th>EMAIL</th><th>PHONE</th><th>DATE OF BIRTH</th><th>ACTIONS</th></tr></thead><tbody>
-                  @for (client of filteredClients; track client.id) {
-                    <tr><td><span class="rp-person"><span class="rp-avatar">{{ client.firstName.charAt(0) }}</span><b>{{ client.fullName }}</b></span></td><td><span class="rp-code">{{ client.clientCode }}</span></td><td>{{ client.email || '—' }}</td><td>{{ client.phone }}</td><td>{{ client.dateOfBirth || '—' }}</td><td><div class="rp-actions"><button class="rp-table-action" type="button" (click)="openClientEdit(client)">Edit</button><button class="rp-table-action" type="button" [disabled]="isSaving" (click)="resetClientPassword(client)">Reset password</button></div></td></tr>
-                  }
-                </tbody></table></div>
-              } @else { <div class="rp-empty"><b>No patients found</b><small>Try a different search or register a new patient.</small></div> }
+                <div class="rp-table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>PATIENT</th>
+                        <th>CLIENT CODE</th>
+                        <th>EMAIL</th>
+                        <th>PHONE</th>
+                        <th>DATE OF BIRTH</th>
+                        <th>ACTIONS</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (client of filteredClients; track client.id) {
+                        <tr>
+                          <td>
+                            <span class="rp-person"
+                              ><span class="rp-avatar">{{
+                                client.firstName.charAt(0)
+                              }}</span
+                              ><b>{{ client.fullName }}</b></span
+                            >
+                          </td>
+                          <td>
+                            <span class="rp-code">{{ client.clientCode }}</span>
+                          </td>
+                          <td>{{ client.email || "—" }}</td>
+                          <td>{{ client.phone }}</td>
+                          <td>{{ client.dateOfBirth || "—" }}</td>
+                          <td>
+                            <div class="rp-actions">
+                              <button
+                                class="rp-table-action"
+                                type="button"
+                                (click)="openClientEdit(client)"
+                              >
+                                Edit</button
+                              ><button
+                                class="rp-table-action"
+                                type="button"
+                                [disabled]="isSaving"
+                                (click)="resetClientPassword(client)"
+                              >
+                                Reset password
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <div class="rp-empty">
+                  <b>No patients found</b
+                  ><small
+                    >Try a different search or register a new patient.</small
+                  >
+                </div>
+              }
             </section>
           }
 
-          @case ('payments') {
-            <section class="rp-stats rp-payment-stats"><article class="rp-stat"><span class="rp-stat-icon rp-icon-amber">＄</span><small>Total recorded</small><strong>{{ totalPayments | currency:'JOD':'code':'1.2-2' }}</strong><span class="rp-stat-foot">{{ payments.length }} payment records</span></article></section>
-            <section class="rp-panel"><div class="rp-panel-heading rp-toolbar"><div><h2>Payment history</h2><p>Payments recorded for clinic appointments.</p></div><label class="rp-search"><span aria-hidden="true">⌕</span><input type="search" aria-label="Search payments" placeholder="Patient, method, or appointment" [value]="searchTerm" (input)="searchTerm = $any($event.target).value" /></label></div>
+          @case ("payments") {
+            <section class="rp-stats rp-payment-stats">
+              <article class="rp-stat">
+                <span class="rp-stat-icon rp-icon-amber">＄</span
+                ><small>Total recorded</small
+                ><strong>{{
+                  totalPayments | currency: "JOD" : "code" : "1.2-2"
+                }}</strong
+                ><span class="rp-stat-foot"
+                  >{{ payments.length }} payment records</span
+                >
+              </article>
+            </section>
+            <section class="rp-panel">
+              <div class="rp-panel-heading rp-toolbar">
+                <div>
+                  <h2>Payment history</h2>
+                  <p>Payments recorded for clinic appointments.</p>
+                </div>
+                <label class="rp-search"
+                  ><span aria-hidden="true">⌕</span
+                  ><input
+                    type="search"
+                    aria-label="Search payments"
+                    placeholder="Patient, method, or appointment"
+                    [value]="searchTerm"
+                    (input)="searchTerm = $any($event.target).value"
+                /></label>
+              </div>
               @if (filteredPayments.length) {
-                <div class="rp-table-wrap"><table><thead><tr><th>PAYMENT DATE</th><th>PATIENT</th><th>APPOINTMENT</th><th>METHOD</th><th>NOTES</th><th class="rp-amount-heading">AMOUNT</th></tr></thead><tbody>
-                  @for (payment of filteredPayments; track payment.id) {
-                    <tr><td>{{ payment.paymentDate | date:'mediumDate' }}</td><td>{{ appointmentForPayment(payment)?.clientName || '—' }}</td><td><button class="rp-table-action" type="button" (click)="openPaymentAppointment(payment)">#{{ payment.appointmentId }}</button></td><td><span class="rp-method">{{ payment.paymentMethod }}</span></td><td>{{ payment.notes || '—' }}</td><td class="rp-amount">{{ payment.amount | currency:'JOD':'code':'1.2-2' }}</td></tr>
-                  }
-                </tbody></table></div>
-              } @else { <div class="rp-empty"><b>No payments found</b><small>Payments appear here after they are recorded against an appointment.</small></div> }
+                <div class="rp-table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>PAYMENT DATE</th>
+                        <th>PATIENT</th>
+                        <th>APPOINTMENT</th>
+                        <th>METHOD</th>
+                        <th>NOTES</th>
+                        <th class="rp-amount-heading">AMOUNT</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (payment of filteredPayments; track payment.id) {
+                        <tr>
+                          <td>
+                            {{ payment.paymentDate | date: "mediumDate" }}
+                          </td>
+                          <td>
+                            {{
+                              appointmentForPayment(payment)?.clientName || "—"
+                            }}
+                          </td>
+                          <td>
+                            <button
+                              class="rp-table-action"
+                              type="button"
+                              (click)="openPaymentAppointment(payment)"
+                            >
+                              #{{ payment.appointmentId }}
+                            </button>
+                          </td>
+                          <td>
+                            <span class="rp-method">{{
+                              payment.paymentMethod
+                            }}</span>
+                          </td>
+                          <td>{{ payment.notes || "—" }}</td>
+                          <td class="rp-amount">
+                            {{
+                              payment.amount
+                                | currency: "JOD" : "code" : "1.2-2"
+                            }}
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <div class="rp-empty">
+                  <b>No payments found</b
+                  ><small
+                    >Payments appear here after they are recorded against an
+                    appointment.</small
+                  >
+                </div>
+              }
             </section>
           }
 
-          @case ('account') {
+          @case ("account") {
             <div class="rp-account-grid">
-              <section class="rp-panel rp-account-card"><div class="rp-panel-heading"><div><h2>Account details</h2><p>Your signed-in receptionist profile.</p></div></div><div class="rp-account-avatar">{{ (user?.firstName ?? 'R').charAt(0).toUpperCase() }}</div><dl><div><dt>Name</dt><dd>{{ user?.firstName }} {{ user?.lastName }}</dd></div><div><dt>Email</dt><dd>{{ user?.email }}</dd></div><div><dt>Role</dt><dd>Receptionist</dd></div></dl></section>
-              <section class="rp-panel"><div class="rp-panel-heading"><div><h2>Change password</h2><p>Use at least 8 characters for your new password.</p></div></div>@if (user?.mustChangePassword) { <div class="rp-password-warning">Your account requires a password change before you continue using the workspace.</div> }<form class="rp-form" [formGroup]="passwordForm" (ngSubmit)="changePassword()"><label>Current password<input type="password" formControlName="currentPassword" autocomplete="current-password" /></label><label>New password<input type="password" formControlName="newPassword" autocomplete="new-password" /></label><label>Confirm new password<input type="password" formControlName="confirmPassword" autocomplete="new-password" /></label>@if (actionError) { <div class="rp-inline-error" role="alert">{{ actionError }}</div> }<button class="rp-primary" type="submit" [disabled]="isSaving">{{ isSaving ? 'Saving…' : 'Update password' }}</button></form></section>
+              <section class="rp-panel rp-account-card">
+                <div class="rp-panel-heading">
+                  <div>
+                    <h2>Account details</h2>
+                    <p>Your signed-in receptionist profile.</p>
+                  </div>
+                </div>
+                <div class="rp-account-avatar">
+                  {{ (user?.firstName ?? "R").charAt(0).toUpperCase() }}
+                </div>
+                <dl>
+                  <div>
+                    <dt>Name</dt>
+                    <dd>{{ user?.firstName }} {{ user?.lastName }}</dd>
+                  </div>
+                  <div>
+                    <dt>Email</dt>
+                    <dd>{{ user?.email }}</dd>
+                  </div>
+                  <div>
+                    <dt>Role</dt>
+                    <dd>Receptionist</dd>
+                  </div>
+                </dl>
+              </section>
+              <section class="rp-panel">
+                <div class="rp-panel-heading">
+                  <div>
+                    <h2>Change password</h2>
+                    <p>Use at least 8 characters for your new password.</p>
+                  </div>
+                </div>
+                @if (user?.mustChangePassword) {
+                  <div class="rp-password-warning">
+                    Your account requires a password change before you continue
+                    using the workspace.
+                  </div>
+                }
+                <form
+                  class="rp-form"
+                  [formGroup]="passwordForm"
+                  (ngSubmit)="changePassword()"
+                >
+                  <label
+                    >Current password<input
+                      type="password"
+                      formControlName="currentPassword"
+                      autocomplete="current-password" /></label
+                  ><label
+                    >New password<input
+                      type="password"
+                      formControlName="newPassword"
+                      autocomplete="new-password" /></label
+                  ><label
+                    >Confirm new password<input
+                      type="password"
+                      formControlName="confirmPassword"
+                      autocomplete="new-password"
+                  /></label>
+                  @if (actionError) {
+                    <div class="rp-inline-error" role="alert">
+                      {{ actionError }}
+                    </div>
+                  }
+                  <button
+                    class="rp-primary"
+                    type="submit"
+                    [disabled]="isSaving"
+                  >
+                    {{ isSaving ? "Saving…" : "Update password" }}
+                  </button>
+                </form>
+              </section>
             </div>
           }
         }
       }
-      <footer class="rp-footer">© 2026 Iqar Care <span>Reception workspace</span></footer>
+      <footer class="rp-footer">
+        © 2026 Iqar Care <span>Reception workspace</span>
+      </footer>
     </main>
   </div>
 
-  @if (activeModal === 'client-create') {
-    <div class="rp-backdrop"><section class="rp-modal" role="dialog" aria-modal="true" aria-labelledby="client-create-title"><header class="rp-modal-header"><div><span class="rp-eyebrow">NEW PATIENT</span><h2 id="client-create-title">Register a patient</h2></div><button class="rp-close" type="button" aria-label="Close" (click)="closeModal()">×</button></header><p class="rp-modal-copy">A patient code and temporary password will be created for this account.</p><form class="rp-form rp-form-grid" [formGroup]="clientCreateForm" (ngSubmit)="saveClient()"><label>First name<input formControlName="firstName" autocomplete="given-name" /></label><label>Last name<input formControlName="lastName" autocomplete="family-name" /></label><label>Email<input type="email" formControlName="email" autocomplete="email" /></label><label>Phone<input type="tel" formControlName="phone" autocomplete="tel" /></label><label>Date of birth<input type="date" formControlName="dateOfBirth" /></label><label>Gender<select formControlName="gender"><option value="">Prefer not to say</option><option value="F">Female</option><option value="M">Male</option></select></label><label class="rp-full">Address<input formControlName="address" autocomplete="street-address" /></label>@if (actionError) { <div class="rp-inline-error rp-full" role="alert">{{ actionError }}</div> }<div class="rp-modal-actions rp-full"><button class="rp-secondary" type="button" (click)="closeModal()">Cancel</button><button class="rp-primary" type="submit" [disabled]="isSaving">{{ isSaving ? 'Creating…' : 'Create patient' }}</button></div></form></section></div>
+  @if (activeModal === "client-create") {
+    <div class="rp-backdrop">
+      <section
+        class="rp-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="client-create-title"
+      >
+        <header class="rp-modal-header">
+          <div>
+            <span class="rp-eyebrow">NEW PATIENT</span>
+            <h2 id="client-create-title">Register a patient</h2>
+          </div>
+          <button
+            class="rp-close"
+            type="button"
+            aria-label="Close"
+            (click)="closeModal()"
+          >
+            ×
+          </button>
+        </header>
+        <p class="rp-modal-copy">
+          A patient code and temporary password will be created for this
+          account.
+        </p>
+        <form
+          class="rp-form rp-form-grid"
+          [formGroup]="clientCreateForm"
+          (ngSubmit)="saveClient()"
+        >
+          <label
+            >First name<input
+              formControlName="firstName"
+              autocomplete="given-name" /></label
+          ><label
+            >Last name<input
+              formControlName="lastName"
+              autocomplete="family-name" /></label
+          ><label
+            >Email<input
+              type="email"
+              formControlName="email"
+              autocomplete="email" /></label
+          ><label
+            >Phone<input
+              type="tel"
+              formControlName="phone"
+              autocomplete="tel" /></label
+          ><label
+            >Date of birth<input
+              type="date"
+              formControlName="dateOfBirth" /></label
+          ><label
+            >Gender<select formControlName="gender">
+              <option value="">Prefer not to say</option>
+              <option value="F">Female</option>
+              <option value="M">Male</option>
+            </select></label
+          ><label class="rp-full"
+            >Address<input
+              formControlName="address"
+              autocomplete="street-address"
+          /></label>
+          @if (actionError) {
+            <div class="rp-inline-error rp-full" role="alert">
+              {{ actionError }}
+            </div>
+          }
+          <div class="rp-modal-actions rp-full">
+            <button class="rp-secondary" type="button" (click)="closeModal()">
+              Cancel</button
+            ><button class="rp-primary" type="submit" [disabled]="isSaving">
+              {{ isSaving ? "Creating…" : "Create patient" }}
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
   }
 
-  @if (activeModal === 'client-edit' && selectedClient) {
-    <div class="rp-backdrop"><section class="rp-modal" role="dialog" aria-modal="true" aria-labelledby="client-edit-title"><header class="rp-modal-header"><div><span class="rp-eyebrow">PATIENT PROFILE · {{ selectedClient.clientCode }}</span><h2 id="client-edit-title">Edit {{ selectedClient.fullName }}</h2></div><button class="rp-close" type="button" aria-label="Close" (click)="closeModal()">×</button></header><form class="rp-form rp-form-grid" [formGroup]="clientEditForm" (ngSubmit)="saveClient()"><label>First name<input formControlName="firstName" /></label><label>Last name<input formControlName="lastName" /></label><label>Phone<input type="tel" formControlName="phone" /></label><label>Date of birth<input type="date" formControlName="dateOfBirth" /></label><label>Gender<select formControlName="gender"><option value="">Prefer not to say</option><option value="F">Female</option><option value="M">Male</option></select></label><label>Address<input formControlName="address" /></label>@if (actionError) { <div class="rp-inline-error rp-full" role="alert">{{ actionError }}</div> }<div class="rp-modal-actions rp-full"><button class="rp-secondary" type="button" (click)="closeModal()">Cancel</button><button class="rp-primary" type="submit" [disabled]="isSaving">{{ isSaving ? 'Saving…' : 'Save changes' }}</button></div></form></section></div>
+  @if (activeModal === "client-edit" && selectedClient) {
+    <div class="rp-backdrop">
+      <section
+        class="rp-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="client-edit-title"
+      >
+        <header class="rp-modal-header">
+          <div>
+            <span class="rp-eyebrow"
+              >PATIENT PROFILE · {{ selectedClient.clientCode }}</span
+            >
+            <h2 id="client-edit-title">Edit {{ selectedClient.fullName }}</h2>
+          </div>
+          <button
+            class="rp-close"
+            type="button"
+            aria-label="Close"
+            (click)="closeModal()"
+          >
+            ×
+          </button>
+        </header>
+        <form
+          class="rp-form rp-form-grid"
+          [formGroup]="clientEditForm"
+          (ngSubmit)="saveClient()"
+        >
+          <label>First name<input formControlName="firstName" /></label
+          ><label>Last name<input formControlName="lastName" /></label
+          ><label>Phone<input type="tel" formControlName="phone" /></label
+          ><label
+            >Date of birth<input
+              type="date"
+              formControlName="dateOfBirth" /></label
+          ><label
+            >Gender<select formControlName="gender">
+              <option value="">Prefer not to say</option>
+              <option value="F">Female</option>
+              <option value="M">Male</option>
+            </select></label
+          ><label>Address<input formControlName="address" /></label>
+          @if (actionError) {
+            <div class="rp-inline-error rp-full" role="alert">
+              {{ actionError }}
+            </div>
+          }
+          <div class="rp-modal-actions rp-full">
+            <button class="rp-secondary" type="button" (click)="closeModal()">
+              Cancel</button
+            ><button class="rp-primary" type="submit" [disabled]="isSaving">
+              {{ isSaving ? "Saving…" : "Save changes" }}
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
   }
 
-  @if (activeModal === 'client-created' && createdClient) {
-    <div class="rp-backdrop"><section class="rp-modal rp-narrow-modal" role="dialog" aria-modal="true" aria-labelledby="client-created-title"><div class="rp-credential-check">✓</div><span class="rp-eyebrow">ACCOUNT CREATED</span><h2 id="client-created-title">Save the patient sign-in details</h2><p class="rp-modal-copy">Share this one-time password securely. The patient will be asked to change it after signing in.</p><div class="rp-credential-row"><small>Patient code</small><b>{{ createdClient.clientCode }}</b></div><div class="rp-credential-row"><small>Email</small><b>{{ createdClient.email }}</b></div><div class="rp-credential-row"><small>Temporary password</small><code>{{ createdClient.temporaryPassword }}</code></div><div class="rp-modal-actions"><button class="rp-secondary" type="button" (click)="copyTemporaryPassword()">Copy password</button><button class="rp-primary" type="button" (click)="closeModal()">Done</button></div></section></div>
-  }
-
-  @if (activeModal === 'client-reset' && selectedClient) {
-    <div class="rp-backdrop"><section class="rp-modal rp-narrow-modal" role="dialog" aria-modal="true" aria-labelledby="client-reset-title"><header class="rp-modal-header"><div><span class="rp-eyebrow">PASSWORD RESET</span><h2 id="client-reset-title">Temporary password for {{ selectedClient.fullName }}</h2></div><button class="rp-close" type="button" aria-label="Close" (click)="closeModal()">×</button></header><p class="rp-modal-copy">Share this temporary password securely with the patient.</p><div class="rp-credential-row"><small>Temporary password</small><code>{{ resetTemporaryPassword }}</code></div><div class="rp-modal-actions"><button class="rp-secondary" type="button" (click)="copyTemporaryPassword()">Copy password</button><button class="rp-primary" type="button" (click)="closeModal()">Done</button></div></section></div>
-  }
-
-  @if (activeModal === 'appointment-create') {
-    <div class="rp-backdrop"><section class="rp-modal rp-narrow-modal" role="dialog" aria-modal="true" aria-labelledby="appointment-create-title"><header class="rp-modal-header"><div><span class="rp-eyebrow">NEW VISIT</span><h2 id="appointment-create-title">Schedule an appointment</h2></div><button class="rp-close" type="button" aria-label="Close" (click)="closeModal()">×</button></header><form class="rp-form" [formGroup]="appointmentForm" (ngSubmit)="createAppointment()"><label>Patient<select formControlName="clientId"><option [ngValue]="0" disabled>Choose a patient</option>@for (client of clients; track client.id) { <option [ngValue]="client.id">{{ client.fullName }} · {{ client.clientCode }}</option> }</select></label><label>Doctor<select formControlName="doctorId"><option [ngValue]="0" disabled>Choose a doctor</option>@for (doctor of activeDoctors; track doctor.id) { <option [ngValue]="doctor.id">{{ doctor.fullName }} · {{ doctor.departmentName }}</option> }</select></label><label>Date and time<input type="datetime-local" [min]="minimumAppointmentDateTime" formControlName="appointmentDatetime" /></label><small class="rp-help">Appointment times use the clinic’s local time.</small>@if (actionError) { <div class="rp-inline-error" role="alert">{{ actionError }}</div> }<div class="rp-modal-actions"><button class="rp-secondary" type="button" (click)="closeModal()">Cancel</button><button class="rp-primary" type="submit" [disabled]="isSaving || !activeDoctors.length">{{ isSaving ? 'Scheduling…' : 'Schedule visit' }}</button></div></form></section></div>
-  }
-
-  @if (activeModal === 'appointment-details' && selectedAppointment) {
-    <div class="rp-backdrop"><section class="rp-modal rp-narrow-modal" role="dialog" aria-modal="true" aria-labelledby="appointment-details-title"><header class="rp-modal-header"><div><span class="rp-eyebrow">APPOINTMENT #{{ selectedAppointment.id }}</span><h2 id="appointment-details-title">{{ selectedAppointment.clientName }}</h2></div><button class="rp-close" type="button" aria-label="Close" (click)="closeModal()">×</button></header>
-      @if (isDetailsLoading) { <div class="rp-state"><span class="rp-spinner"></span>Loading appointment…</div> } @else {
-        <div class="rp-detail-grid"><div><small>Patient code</small><b>{{ selectedAppointment.clientCode }}</b></div><div><small>Doctor</small><b>{{ selectedAppointment.doctorName }}</b></div><div><small>Date and time</small><b>{{ selectedAppointment.appointmentDatetime | date:'medium' }}</b></div><div><small>Status</small><span class="rp-status" [ngClass]="statusClass(selectedAppointment.status)">{{ statusLabel(selectedAppointment.status) }}</span></div></div>
-        @if (selectedAppointment.postponeReason) { <p class="rp-reason-box"><b>Reschedule reason:</b> {{ selectedAppointment.postponeReason }}</p> }
-        <div class="rp-payment-summary"><div class="rp-payment-summary-head"><div><h3>Payments</h3><small>{{ appointmentPayments.length }} records</small></div><button class="rp-table-action" type="button" (click)="openPayment(selectedAppointment)">＋ Record payment</button></div>
-          @if (appointmentPayments.length) { @for (payment of appointmentPayments; track payment.id) { <div class="rp-payment-line"><span>{{ payment.paymentMethod }} <small>{{ payment.paymentDate | date:'mediumDate' }}</small></span><b>{{ payment.amount | currency:'JOD':'code':'1.2-2' }}</b></div> } } @else { <p class="rp-muted">No payment has been recorded for this appointment.</p> }
+  @if (activeModal === "client-created" && createdClient) {
+    <div class="rp-backdrop">
+      <section
+        class="rp-modal rp-narrow-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="client-created-title"
+      >
+        <div class="rp-credential-check">✓</div>
+        <span class="rp-eyebrow">ACCOUNT CREATED</span>
+        <h2 id="client-created-title">Save the patient sign-in details</h2>
+        <p class="rp-modal-copy">
+          Share this one-time password securely. The patient will be asked to
+          change it after signing in.
+        </p>
+        <div class="rp-credential-row">
+          <small>Patient code</small><b>{{ createdClient.clientCode }}</b>
         </div>
-        @if (actionError) { <div class="rp-inline-error" role="alert">{{ actionError }}</div> }
-        <div class="rp-modal-actions">@if (selectedAppointment.status < 2) { <button class="rp-secondary" type="button" (click)="openPostpone(selectedAppointment)">Reschedule</button><button class="rp-danger-button" type="button" (click)="cancelAppointment(selectedAppointment)">Cancel appointment</button> }<button class="rp-secondary" type="button" (click)="closeModal()">Close</button></div>
-      }
-    </section></div>
+        <div class="rp-credential-row">
+          <small>Email</small><b>{{ createdClient.email }}</b>
+        </div>
+        <div class="rp-credential-row">
+          <small>Temporary password</small
+          ><code>{{ createdClient.temporaryPassword }}</code>
+        </div>
+        <div class="rp-modal-actions">
+          <button
+            class="rp-secondary"
+            type="button"
+            (click)="copyTemporaryPassword()"
+          >
+            Copy password</button
+          ><button class="rp-primary" type="button" (click)="closeModal()">
+            Done
+          </button>
+        </div>
+      </section>
+    </div>
   }
 
-  @if (activeModal === 'appointment-postpone' && selectedAppointment) {
-    <div class="rp-backdrop"><section class="rp-modal rp-narrow-modal" role="dialog" aria-modal="true" aria-labelledby="appointment-postpone-title"><header class="rp-modal-header"><div><span class="rp-eyebrow">RESCHEDULE VISIT</span><h2 id="appointment-postpone-title">{{ selectedAppointment.clientName }}</h2></div><button class="rp-close" type="button" aria-label="Close" (click)="closeModal()">×</button></header><p class="rp-modal-copy">Currently scheduled for {{ selectedAppointment.appointmentDatetime | date:'medium' }}.</p><form class="rp-form" [formGroup]="postponeForm" (ngSubmit)="postponeAppointment()"><label>New date and time<input type="datetime-local" [min]="minimumAppointmentDateTime" formControlName="appointmentDatetime" /></label><label>Reason (optional)<textarea rows="3" formControlName="postponeReason" maxlength="300"></textarea></label>@if (actionError) { <div class="rp-inline-error" role="alert">{{ actionError }}</div> }<div class="rp-modal-actions"><button class="rp-secondary" type="button" (click)="closeModal()">Back</button><button class="rp-primary" type="submit" [disabled]="isSaving">{{ isSaving ? 'Rescheduling…' : 'Confirm new time' }}</button></div></form></section></div>
+  @if (activeModal === "client-reset" && selectedClient) {
+    <div class="rp-backdrop">
+      <section
+        class="rp-modal rp-narrow-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="client-reset-title"
+      >
+        <header class="rp-modal-header">
+          <div>
+            <span class="rp-eyebrow">PASSWORD RESET</span>
+            <h2 id="client-reset-title">
+              Temporary password for {{ selectedClient.fullName }}
+            </h2>
+          </div>
+          <button
+            class="rp-close"
+            type="button"
+            aria-label="Close"
+            (click)="closeModal()"
+          >
+            ×
+          </button>
+        </header>
+        <p class="rp-modal-copy">
+          Share this temporary password securely with the patient.
+        </p>
+        <div class="rp-credential-row">
+          <small>Temporary password</small
+          ><code>{{ resetTemporaryPassword }}</code>
+        </div>
+        <div class="rp-modal-actions">
+          <button
+            class="rp-secondary"
+            type="button"
+            (click)="copyTemporaryPassword()"
+          >
+            Copy password</button
+          ><button class="rp-primary" type="button" (click)="closeModal()">
+            Done
+          </button>
+        </div>
+      </section>
+    </div>
   }
 
-  @if (activeModal === 'payment-create' && selectedAppointment) {
-    <div class="rp-backdrop"><section class="rp-modal rp-narrow-modal" role="dialog" aria-modal="true" aria-labelledby="payment-create-title"><header class="rp-modal-header"><div><span class="rp-eyebrow">APPOINTMENT #{{ selectedAppointment.id }}</span><h2 id="payment-create-title">Record a payment</h2></div><button class="rp-close" type="button" aria-label="Close" (click)="closeModal()">×</button></header><p class="rp-modal-copy">{{ selectedAppointment.clientName }} · {{ selectedAppointment.appointmentDatetime | date:'mediumDate' }}</p><form class="rp-form" [formGroup]="paymentForm" (ngSubmit)="createPayment()"><label>Amount<input type="number" min="0.01" step="0.01" formControlName="amount" inputmode="decimal" /></label><label>Payment method<select formControlName="paymentMethod"><option value="" disabled>Choose a method</option><option value="Cash">Cash</option><option value="Card">Card</option><option value="Bank transfer">Bank transfer</option><option value="Insurance">Insurance</option></select></label><label>Notes (optional)<textarea rows="3" formControlName="notes" maxlength="200"></textarea></label>@if (actionError) { <div class="rp-inline-error" role="alert">{{ actionError }}</div> }<div class="rp-modal-actions"><button class="rp-secondary" type="button" (click)="closeModal()">Cancel</button><button class="rp-primary" type="submit" [disabled]="isSaving">{{ isSaving ? 'Saving…' : 'Save payment' }}</button></div></form></section></div>
+  @if (activeModal === "appointment-create") {
+    <div class="rp-backdrop">
+      <section
+        class="rp-modal rp-narrow-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="appointment-create-title"
+      >
+        <header class="rp-modal-header">
+          <div>
+            <span class="rp-eyebrow">NEW VISIT</span>
+            <h2 id="appointment-create-title">Schedule an appointment</h2>
+          </div>
+          <button
+            class="rp-close"
+            type="button"
+            aria-label="Close"
+            (click)="closeModal()"
+          >
+            ×
+          </button>
+        </header>
+        <form
+          class="rp-form"
+          [formGroup]="appointmentForm"
+          (ngSubmit)="createAppointment()"
+        >
+          <label
+            >Patient<select formControlName="clientId">
+              <option [ngValue]="0" disabled>Choose a patient</option>
+              @for (client of clients; track client.id) {
+                <option [ngValue]="client.id">
+                  {{ client.fullName }} · {{ client.clientCode }}
+                </option>
+              }
+            </select></label
+          ><label
+            >Doctor<select formControlName="doctorId">
+              <option [ngValue]="0" disabled>Choose a doctor</option>
+              @for (doctor of activeDoctors; track doctor.id) {
+                <option [ngValue]="doctor.id">
+                  {{ doctor.fullName }} · {{ doctor.departmentName }}
+                </option>
+              }
+            </select></label
+          ><label
+            >Date and time<input
+              type="datetime-local"
+              [min]="minimumAppointmentDateTime"
+              formControlName="appointmentDatetime" /></label
+          ><small class="rp-help"
+            >Appointment times use the clinic’s local time.</small
+          >
+          @if (actionError) {
+            <div class="rp-inline-error" role="alert">{{ actionError }}</div>
+          }
+          <div class="rp-modal-actions">
+            <button class="rp-secondary" type="button" (click)="closeModal()">
+              Cancel</button
+            ><button
+              class="rp-primary"
+              type="submit"
+              [disabled]="isSaving || !activeDoctors.length"
+            >
+              {{ isSaving ? "Scheduling…" : "Schedule visit" }}
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  }
+
+  @if (activeModal === "appointment-details" && selectedAppointment) {
+    <div class="rp-backdrop">
+      <section
+        class="rp-modal rp-narrow-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="appointment-details-title"
+      >
+        <header class="rp-modal-header">
+          <div>
+            <span class="rp-eyebrow"
+              >APPOINTMENT #{{ selectedAppointment.id }}</span
+            >
+            <h2 id="appointment-details-title">
+              {{ selectedAppointment.clientName }}
+            </h2>
+          </div>
+          <button
+            class="rp-close"
+            type="button"
+            aria-label="Close"
+            (click)="closeModal()"
+          >
+            ×
+          </button>
+        </header>
+        @if (isDetailsLoading) {
+          <div class="rp-state">
+            <span class="rp-spinner"></span>Loading appointment…
+          </div>
+        } @else {
+          <div class="rp-detail-grid">
+            <div>
+              <small>Patient code</small
+              ><b>{{ selectedAppointment.clientCode }}</b>
+            </div>
+            <div>
+              <small>Doctor</small><b>{{ selectedAppointment.doctorName }}</b>
+            </div>
+            <div>
+              <small>Date and time</small
+              ><b>{{
+                selectedAppointment.appointmentDatetime | date: "medium"
+              }}</b>
+            </div>
+            <div>
+              <small>Status</small
+              ><span
+                class="rp-status"
+                [ngClass]="statusClass(selectedAppointment.status)"
+                >{{ statusLabel(selectedAppointment.status) }}</span
+              >
+            </div>
+          </div>
+          @if (selectedAppointment.postponeReason) {
+            <p class="rp-reason-box">
+              <b>Reschedule reason:</b> {{ selectedAppointment.postponeReason }}
+            </p>
+          }
+          <div class="rp-payment-summary">
+            <div class="rp-payment-summary-head">
+              <div>
+                <h3>Payments</h3>
+                <small>{{ appointmentPayments.length }} records</small>
+              </div>
+              <button
+                class="rp-table-action"
+                type="button"
+                (click)="openPayment(selectedAppointment)"
+              >
+                ＋ Record payment
+              </button>
+            </div>
+            @if (appointmentPayments.length) {
+              @for (payment of appointmentPayments; track payment.id) {
+                <div class="rp-payment-line">
+                  <span
+                    >{{ payment.paymentMethod }}
+                    <small>{{
+                      payment.paymentDate | date: "mediumDate"
+                    }}</small></span
+                  ><b>{{
+                    payment.amount | currency: "JOD" : "code" : "1.2-2"
+                  }}</b>
+                </div>
+              }
+            } @else {
+              <p class="rp-muted">
+                No payment has been recorded for this appointment.
+              </p>
+            }
+          </div>
+          @if (actionError) {
+            <div class="rp-inline-error" role="alert">{{ actionError }}</div>
+          }
+          <div class="rp-modal-actions">
+            @if (selectedAppointment.status < 2) {
+              <button
+                class="rp-secondary"
+                type="button"
+                (click)="openPostpone(selectedAppointment)"
+              >
+                Reschedule</button
+              ><button
+                class="rp-danger-button"
+                type="button"
+                (click)="cancelAppointment(selectedAppointment)"
+              >
+                Cancel appointment
+              </button>
+            }
+            <button class="rp-secondary" type="button" (click)="closeModal()">
+              Close
+            </button>
+          </div>
+        }
+      </section>
+    </div>
+  }
+
+  @if (activeModal === "appointment-postpone" && selectedAppointment) {
+    <div class="rp-backdrop">
+      <section
+        class="rp-modal rp-narrow-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="appointment-postpone-title"
+      >
+        <header class="rp-modal-header">
+          <div>
+            <span class="rp-eyebrow">RESCHEDULE VISIT</span>
+            <h2 id="appointment-postpone-title">
+              {{ selectedAppointment.clientName }}
+            </h2>
+          </div>
+          <button
+            class="rp-close"
+            type="button"
+            aria-label="Close"
+            (click)="closeModal()"
+          >
+            ×
+          </button>
+        </header>
+        <p class="rp-modal-copy">
+          Currently scheduled for
+          {{ selectedAppointment.appointmentDatetime | date: "medium" }}.
+        </p>
+        <form
+          class="rp-form"
+          [formGroup]="postponeForm"
+          (ngSubmit)="postponeAppointment()"
+        >
+          <label
+            >New date and time<input
+              type="datetime-local"
+              [min]="minimumAppointmentDateTime"
+              formControlName="appointmentDatetime" /></label
+          ><label
+            >Reason (optional)<textarea
+              rows="3"
+              formControlName="postponeReason"
+              maxlength="300"
+            ></textarea>
+          </label>
+          @if (actionError) {
+            <div class="rp-inline-error" role="alert">{{ actionError }}</div>
+          }
+          <div class="rp-modal-actions">
+            <button class="rp-secondary" type="button" (click)="closeModal()">
+              Back</button
+            ><button class="rp-primary" type="submit" [disabled]="isSaving">
+              {{ isSaving ? "Rescheduling…" : "Confirm new time" }}
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  }
+
+  @if (activeModal === "payment-create" && selectedAppointment) {
+    <div class="rp-backdrop">
+      <section
+        class="rp-modal rp-narrow-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="payment-create-title"
+      >
+        <header class="rp-modal-header">
+          <div>
+            <span class="rp-eyebrow"
+              >APPOINTMENT #{{ selectedAppointment.id }}</span
+            >
+            <h2 id="payment-create-title">Record a payment</h2>
+          </div>
+          <button
+            class="rp-close"
+            type="button"
+            aria-label="Close"
+            (click)="closeModal()"
+          >
+            ×
+          </button>
+        </header>
+        <p class="rp-modal-copy">
+          {{ selectedAppointment.clientName }} ·
+          {{ selectedAppointment.appointmentDatetime | date: "mediumDate" }}
+        </p>
+        <form
+          class="rp-form"
+          [formGroup]="paymentForm"
+          (ngSubmit)="createPayment()"
+        >
+          <label
+            >Amount<input
+              type="number"
+              min="0.01"
+              step="0.01"
+              formControlName="amount"
+              inputmode="decimal" /></label
+          ><label
+            >Payment method<select formControlName="paymentMethod">
+              <option value="" disabled>Choose a method</option>
+              <option value="Cash">Cash</option>
+              <option value="Card">Card</option>
+              <option value="Bank transfer">Bank transfer</option>
+              <option value="Insurance">Insurance</option>
+            </select></label
+          ><label
+            >Notes (optional)<textarea
+              rows="3"
+              formControlName="notes"
+              maxlength="200"
+            ></textarea>
+          </label>
+          @if (actionError) {
+            <div class="rp-inline-error" role="alert">{{ actionError }}</div>
+          }
+          <div class="rp-modal-actions">
+            <button class="rp-secondary" type="button" (click)="closeModal()">
+              Cancel</button
+            ><button class="rp-primary" type="submit" [disabled]="isSaving">
+              {{ isSaving ? "Saving…" : "Save payment" }}
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
   }
 </div>

@@ -18,7 +18,10 @@ export class LoginComponent {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   readonly loginForm = this.formBuilder.nonNullable.group({
-    email: ['', [Validators.required, Validators.email, Validators.maxLength(100)]],
+    email: [
+      '',
+      [Validators.required, Validators.email, Validators.maxLength(100)],
+    ],
     password: ['', Validators.required],
   });
   passwordVisible = false;
@@ -37,24 +40,27 @@ export class LoginComponent {
     }
 
     this.isSubmitting = true;
-    this.authService.login(this.loginForm.getRawValue())
+    this.authService
+      .login(this.loginForm.getRawValue())
       .pipe(finalize(() => (this.isSubmitting = false)))
       .subscribe({
         next: (response) => {
           const route = this.authService.getRoleRoute(response.role);
-          if (!route || response.role.toLowerCase() === 'client') {
+          if (!route) {
             this.authService.logout();
-            this.errorMessage = 'The workspace for this account is not available yet.';
+            this.errorMessage =
+              'The workspace for this account is not available yet.';
             return;
           }
           void this.router.navigateByUrl(route);
         },
         error: (error: HttpErrorResponse) => {
-          this.errorMessage = error.status === 401
-            ? 'The email or password is incorrect.'
-            : error.status === 0
-              ? 'Could not reach the API at https://localhost:7286. Check the API, browser certificate trust, and CORS settings.'
-              : error.error?.detail ?? 'Login failed. Please try again.';
+          this.errorMessage =
+            error.status === 401
+              ? 'The email or password is incorrect.'
+              : error.status === 0
+                ? 'Could not reach the API at https://localhost:7286. Check the API, browser certificate trust, and CORS settings.'
+                : (error.error?.detail ?? 'Login failed. Please try again.');
         },
       });
   }
