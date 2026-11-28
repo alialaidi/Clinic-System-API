@@ -14,6 +14,7 @@ public static class DoctorMappings
             Id = doctor.Id,
             FirstName = doctor.Person?.FirstName ?? string.Empty,
             LastName = doctor.Person?.LastName ?? string.Empty,
+            Email = doctor.Person?.User?.Email ?? string.Empty,
 
             CreatedByAdminName = string.Join(" ",
                 new[]
@@ -23,7 +24,9 @@ public static class DoctorMappings
                 }.Where(name => !string.IsNullOrWhiteSpace(name))),
 
             DepartmentName = doctor.Department?.Name ?? string.Empty,
-            Specialization = doctor.Specialization
+            DepartmentId = doctor.DepartmentId,
+            Specialization = doctor.Specialization,
+            IsActive = doctor.Person?.User?.IsActive
         };
     }
 
@@ -33,9 +36,17 @@ public static class DoctorMappings
         ArgumentNullException.ThrowIfNull(doctorCreateDto);
         return new Doctor
         {
-            PersonId = doctorCreateDto.PersonId,
             DepartmentId = doctorCreateDto.DepartmentId,
-            Specialization = doctorCreateDto.Specialization
+            Specialization = doctorCreateDto.Specialization,
+            Person = new Person
+            {
+                FirstName = doctorCreateDto.FirstName.Trim(),
+                LastName = doctorCreateDto.LastName.Trim(),
+                DateOfBirth = doctorCreateDto.DateOfBirth,
+                Gender = doctorCreateDto.Gender,
+                Phone = doctorCreateDto.Phone.Trim(),
+                Address = doctorCreateDto.Address?.Trim()
+            }
         };
     }
 
@@ -45,7 +56,6 @@ public static class DoctorMappings
         ArgumentNullException.ThrowIfNull(doctorUpdateDto);
         return new Doctor
         {
-            PersonId = doctorUpdateDto.PersonId,
             DepartmentId = doctorUpdateDto.DepartmentId,
             Specialization = doctorUpdateDto.Specialization
         };

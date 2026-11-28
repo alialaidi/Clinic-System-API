@@ -51,6 +51,7 @@ public static class ClientMappings
                     ? null
                     : new MedicalRecordHistoryDTO
                     {
+                        Id = appointment.MedicalRecord.Id,
                         CreatedAt = appointment.MedicalRecord.CreatedAt,
                         VisitDescription = appointment.MedicalRecord.VisitDescription,
                         Diagnosis = appointment.MedicalRecord.Diagnosis,

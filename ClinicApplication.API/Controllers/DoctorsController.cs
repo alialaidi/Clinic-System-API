@@ -1,5 +1,6 @@
 ﻿using ClinicApplication.Application.Common;
 using ClinicApplication.Application.DTOs.Doctors;
+using ClinicApplication.Application.DTOs.Staff;
 using ClinicApplication.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -55,6 +56,7 @@ namespace ClinicApplication.API.Controllers
         [EndpointDescription("Retrieves the details of a specific doctor by their ID.")]
         [ProducesResponseType(typeof(DoctorDTO), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
@@ -78,20 +80,29 @@ namespace ClinicApplication.API.Controllers
         [EndpointName("CreateDoctor")]
         [Authorize(Roles = "Admin")]
         [EndpointSummary("Creates a new doctor.")]
-        [EndpointDescription("Creates a new doctor in the system with the provided details.")]
-        [ProducesResponseType(StatusCodes.Status201Created)]
+        [EndpointDescription("Creates a doctor, person profile, and account with a one-time temporary password.")]
+        [ProducesResponseType(typeof(CreateStaffAccountResponseDTO), StatusCodes.Status201Created)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> CreateDoctor(CreateDoctorDTO createDoctorDTO)
         {
-            var result = await _doctorService.CreateDoctorAsync(createDoctorDTO);
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId) || userId <= 0)
+            {
+                return Problem(statusCode: StatusCodes.Status401Unauthorized,
+                    title: "Invalid authenticated user",
+                    detail: "The authenticated admin's user ID is missing or invalid.");
+            }
+
+            var result = await _doctorService.CreateDoctorAsync(createDoctorDTO, userId);
             return result.Status switch
             {
-                ResultStatus.Success => CreatedAtAction(nameof(GetDoctorById), new { id = result.Id }, null),
+                ResultStatus.Success => CreatedAtAction(nameof(GetDoctorById), new { id = result.Data!.Id }, result.Data),
                 ResultStatus.NotFound => Problem(statusCode: StatusCodes.Status404NotFound, title: "Related resource not found", detail: result.Message),
+                ResultStatus.Conflict => Problem(statusCode: StatusCodes.Status409Conflict, title: "Email already registered", detail: result.Message),
                 ResultStatus.BadRequest => Problem(statusCode: StatusCodes.Status400BadRequest, title: "Invalid doctor data", detail: result.Message),
                 _ => Problem(statusCode: StatusCodes.Status500InternalServerError, title: "Internal server error")
             };
