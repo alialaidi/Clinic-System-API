@@ -1,0 +1,159 @@
+<div class="admin-shell">
+  <aside class="sidebar">
+    <a class="brand" routerLink="/admin" aria-label="Iqar Care admin home">
+      <span class="brand-mark">+</span><span>Iqar <b>Care</b></span>
+    </a>
+    <span class="nav-label">WORKSPACE</span>
+    <a class="nav-item active" routerLink="/admin"><span>▦</span> Overview</a>
+    <a class="nav-item" href="#medical-team"><span>♙</span> Medical team</a>
+    <a class="nav-item" href="#reception-team"><span>♧</span> Reception team</a>
+    <div class="sidebar-bottom">
+      <div class="profile-chip">
+        <span class="avatar">{{
+          (user?.email ?? "A").charAt(0).toUpperCase()
+        }}</span
+        ><span
+          ><b>Administrator</b><small>{{ user?.email }}</small></span
+        >
+      </div>
+      <button class="signout" type="button" (click)="signOut()">
+        ↪ <span>Sign out</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div class="breadcrumb">Workspace <span>/</span> Overview</div>
+      <div class="top-user">
+        <span class="online-dot"></span> Admin workspace
+      </div>
+    </header>
+    <section class="page-heading">
+      <div>
+        <span class="eyebrow">ADMINISTRATION</span>
+        <h1>Good day, Administrator</h1>
+        <p>Here is a snapshot of your clinic and care teams.</p>
+      </div>
+      <button
+        class="refresh-button"
+        type="button"
+        (click)="loadOverview()"
+        [disabled]="isLoading"
+      >
+        <span>↻</span> Refresh data
+      </button>
+    </section>
+
+    @if (isLoading) {
+      <div class="notice">Loading your clinic overview…</div>
+    } @else if (errorMessage) {
+      <div class="notice error" role="alert">
+        <span>{{ errorMessage }}</span
+        ><button type="button" (click)="loadOverview()">Try again</button>
+      </div>
+    } @else {
+      <section class="stats-grid" aria-label="Clinic overview">
+        <article class="stat-card">
+          <span class="stat-icon green">♙</span
+          ><span class="stat-label">Doctors</span
+          ><strong>{{ doctors.length }}</strong
+          ><small>Registered medical team</small>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon blue">♧</span
+          ><span class="stat-label">Receptionists</span
+          ><strong>{{ receptionists.length }}</strong
+          ><small>Front desk team</small>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon amber">✳</span
+          ><span class="stat-label">Departments</span
+          ><strong>{{ departments.length }}</strong
+          ><small>Care specialties</small>
+        </article>
+      </section>
+
+      <section class="content-card" id="medical-team">
+        <div class="card-heading">
+          <div>
+            <h2>Medical team</h2>
+            <p>Doctors registered in your clinic</p>
+          </div>
+          <label class="search"
+            ><span>⌕</span
+            ><input
+              type="search"
+              placeholder="Search doctors"
+              [(ngModel)]="searchTerm"
+          /></label>
+        </div>
+        @if (filteredDoctors.length) {
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>DOCTOR</th>
+                  <th>DEPARTMENT</th>
+                  <th>SPECIALIZATION</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (doctor of filteredDoctors; track doctor.id) {
+                  <tr>
+                    <td>
+                      <span class="person-cell"
+                        ><span class="person-avatar">{{
+                          doctor.fullName.charAt(0)
+                        }}</span
+                        ><b>{{ doctor.fullName }}</b></span
+                      >
+                    </td>
+                    <td>{{ doctor.departmentName || "—" }}</td>
+                    <td>{{ doctor.specialization || "General practice" }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <div class="empty-state">
+            {{
+              searchTerm
+                ? "No doctors match your search."
+                : "No doctors have been added yet."
+            }}
+          </div>
+        }
+      </section>
+
+      <section class="content-card reception-card" id="reception-team">
+        <div class="card-heading">
+          <div>
+            <h2>Reception team</h2>
+            <p>Staff supporting daily clinic operations</p>
+          </div>
+          <span class="count-pill">{{ receptionists.length }} members</span>
+        </div>
+        @if (receptionists.length) {
+          <div class="people-grid">
+            @for (person of receptionists; track person.id) {
+              <div class="person-tile">
+                <span class="person-avatar">{{
+                  person.fullName.charAt(0)
+                }}</span
+                ><span
+                  ><b>{{ person.fullName }}</b
+                  ><small>Receptionist</small></span
+                >
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="empty-state">No receptionists have been added yet.</div>
+        }
+      </section>
+    }
+    <footer>© 2026 Iqar Care <span>Clinic administration</span></footer>
+  </main>
+</div>

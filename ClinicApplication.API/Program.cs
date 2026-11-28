@@ -42,6 +42,17 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IPasswordHashService, AspNetIdentityPasswordHashService>();
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("LocalAngular", policy => policy
+        .WithOrigins(
+            "http://localhost:4200",
+            "https://localhost:4200",
+            "http://localhost:4000",
+            "https://localhost:4000")
+        .AllowAnyHeader()
+        .AllowAnyMethod());
+});
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -103,6 +114,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseCors("LocalAngular");
 app.UseAuthentication();
 app.UseAuthorization();
 

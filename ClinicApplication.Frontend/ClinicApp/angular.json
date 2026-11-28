@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "ClinicApp": {
+    "IqarCare": {
       "projectType": "application",
       "root": "",
       "sourceRoot": "src",
@@ -12,7 +12,7 @@
         "build": {
           "builder": "@angular-devkit/build-angular:application",
           "options": {
-            "outputPath": "dist/clinic-app",
+            "outputPath": "dist/iqar-care",
             "index": "src/index.html",
             "browser": "src/main.ts",
             "polyfills": ["zone.js"],
@@ -39,17 +39,20 @@
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
           "configurations": {
-            "production": { "buildTarget": "ClinicApp:build:production" },
-            "development": { "buildTarget": "ClinicApp:build:development" }
+            "production": { "buildTarget": "IqarCare:build:production" },
+            "development": { "buildTarget": "IqarCare:build:development" }
           },
           "defaultConfiguration": "development"
         },
-        "extract-i18n": { "builder": "@angular-devkit/build-angular:extract-i18n", "options": { "buildTarget": "ClinicApp:build" } },
+        "extract-i18n": { "builder": "@angular-devkit/build-angular:extract-i18n", "options": { "buildTarget": "IqarCare:build" } },
         "test": {
           "builder": "@angular-devkit/build-angular:karma",
           "options": { "polyfills": ["zone.js", "zone.js/testing"], "tsConfig": "tsconfig.spec.json", "assets": ["src/assets"], "styles": ["src/styles.css"], "scripts": [] }
         }
       }
     }
+  },
+  "cli": {
+    "analytics": "32e2a2a3-acad-483e-9c80-c8ad432b510c"
   }
 }
