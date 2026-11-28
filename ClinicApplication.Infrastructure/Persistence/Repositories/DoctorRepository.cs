@@ -31,7 +31,11 @@ public class DoctorRepository : IDoctorRepository
                 Person = new Person
                 {
                     FirstName = d.Person.FirstName,
-                    LastName = d.Person.LastName
+                    LastName = d.Person.LastName,
+                    User = _context.Users
+                        .Where(user => user.PersonId == d.PersonId)
+                        .Select(user => new User { Id = user.Id, PersonId = user.PersonId, Email = user.Email, IsActive = user.IsActive })
+                        .FirstOrDefault()
                 },
 
                 Department = new Department
@@ -67,7 +71,11 @@ public class DoctorRepository : IDoctorRepository
             Person = new Person
             {
                 FirstName = d.Person.FirstName,
-                LastName = d.Person.LastName
+                LastName = d.Person.LastName,
+                User = _context.Users
+                    .Where(user => user.PersonId == d.PersonId)
+                    .Select(user => new User { Id = user.Id, PersonId = user.PersonId, Email = user.Email, IsActive = user.IsActive })
+                    .FirstOrDefault()
             },
 
             Department = new Department
@@ -87,11 +95,13 @@ public class DoctorRepository : IDoctorRepository
         .FirstOrDefaultAsync();
     }
 
-    public async Task<Doctor> CreateDoctorAsync(Doctor doctor)
+    public Task<Doctor?> GetDoctorForUpdateAsync(int id)
+        => _context.Doctors.FirstOrDefaultAsync(doctor => doctor.Id == id);
+
+    public Task<Doctor> CreateDoctorAsync(Doctor doctor)
     {
         _context.Doctors.Add(doctor);
-        await _context.SaveChangesAsync();
-        return doctor;
+        return Task.FromResult(doctor);
     }
 
     public async Task<Doctor?> UpdateDoctorAsync(Doctor doctor)
@@ -111,6 +121,18 @@ public class DoctorRepository : IDoctorRepository
 
     public Task<bool> DepartmentExistsAsync(int departmentId)
         => _context.Departments.AnyAsync(d => d.Id == departmentId);
+
+    public Task<bool> UserExistsByEmailAsync(string email)
+        => _context.Users.AnyAsync(user => user.Email == email);
+
+    public Task<int?> GetAdminIdByUserIdAsync(int userId)
+        => _context.Users
+            .Where(user => user.Id == userId)
+            .Join(_context.Admins,
+                user => user.PersonId,
+                admin => admin.PersonId,
+                (user, admin) => (int?)admin.Id)
+            .FirstOrDefaultAsync();
 
     public Task<User?> GetUserByDoctorIdAsync(int doctorId)
         => _context.Doctors

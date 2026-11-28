@@ -1,5 +1,6 @@
 ﻿using ClinicApplication.Application.Common;
 using ClinicApplication.Application.DTOs.Doctors;
+using ClinicApplication.Application.DTOs.Staff;
 using ClinicApplication.Domain.Entities;
 using System;
 using System.Collections.Generic;
@@ -13,7 +14,7 @@ namespace ClinicApplication.Application.Interfaces.Services
     {
         Task <List<DoctorDTO>> GetAllDoctorsAsync();
         Task<DoctorDTO?> GetDoctorByIdAsync(int id);
-        Task<Result> CreateDoctorAsync(CreateDoctorDTO createDoctorDTO);
+        Task<Result<CreateStaffAccountResponseDTO>> CreateDoctorAsync(CreateDoctorDTO createDoctorDTO, int adminUserId);
         Task<Result> UpdateDoctorAsync(int doctorId, UpdateDoctorDTO updateDoctorDTO);
         Task<Result> MoveDoctorAsync(int doctorId, int newDepartmentId);    
         Task<Result> UpdateStatusAsync(int doctorId, bool isActive);

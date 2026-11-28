@@ -1,5 +1,6 @@
 using ClinicApplication.Application.Common;
 using ClinicApplication.Application.DTOs.Receptionists;
+using ClinicApplication.Application.DTOs.Staff;
 using ClinicApplication.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -94,9 +95,9 @@ namespace ClinicApplication.API.Controllers
         [HttpPost]
         [EndpointName("CreateReceptionist")]
         [Authorize(Roles = "Admin")]
-        [EndpointSummary("Creates a new receptionist.")]
-        [EndpointDescription("Registers an existing person as a receptionist.")]
-        [ProducesResponseType(StatusCodes.Status201Created)]
+        [EndpointSummary("Creates a receptionist and a one-time account.")]
+        [EndpointDescription("Creates a receptionist, person profile, and account with a one-time temporary password.")]
+        [ProducesResponseType(typeof(CreateStaffAccountResponseDTO), StatusCodes.Status201Created)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
@@ -116,9 +117,9 @@ namespace ClinicApplication.API.Controllers
             var result = await _receptionistService.CreateReceptionistAsync(createReceptionistDTO, userId);
             return result.Status switch
             {
-                ResultStatus.Success => StatusCode(StatusCodes.Status201Created, new { id = result.Id }),
+                ResultStatus.Success => StatusCode(StatusCodes.Status201Created, result.Data),
                 ResultStatus.NotFound => Problem(statusCode: StatusCodes.Status404NotFound, title: "Related resource not found", detail: result.Message),
-                ResultStatus.Conflict => Problem(statusCode: StatusCodes.Status409Conflict, title: "Receptionist already exists", detail: result.Message),
+                ResultStatus.Conflict => Problem(statusCode: StatusCodes.Status409Conflict, title: "Email already registered", detail: result.Message),
                 ResultStatus.BadRequest => Problem(statusCode: StatusCodes.Status400BadRequest, title: "Invalid receptionist data", detail: result.Message),
                 _ => Problem(statusCode: StatusCodes.Status500InternalServerError, title: "Internal server error")
             };

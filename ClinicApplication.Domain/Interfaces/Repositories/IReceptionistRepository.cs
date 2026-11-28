@@ -8,7 +8,6 @@ public interface IReceptionistRepository
     Task<Receptionist?> GetReceptionistForUpdateAsync(int receptionistId);
     Task<User?> GetUserByReceptionistIdAsync(int receptionistId);
     Task<int?> GetAdminIdByUserIdAsync(int userId);
-    Task<bool> PersonExistsAsync(int personId);
-    Task<bool> ReceptionistExistsForPersonAsync(int personId);
+    Task<bool> UserExistsByEmailAsync(string email);
     Task<Receptionist> CreateReceptionistAsync(Receptionist receptionist);
 }

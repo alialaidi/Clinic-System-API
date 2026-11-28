@@ -42,9 +42,9 @@ export class LoginComponent {
       .subscribe({
         next: (response) => {
           const route = this.authService.getRoleRoute(response.role);
-          if (!route || response.role.toLowerCase() !== 'admin') {
+          if (!route || response.role.toLowerCase() === 'client') {
             this.authService.logout();
-            this.errorMessage = 'The Iqar Care Admin workspace is currently available to admin accounts.';
+            this.errorMessage = 'The workspace for this account is not available yet.';
             return;
           }
           void this.router.navigateByUrl(route);

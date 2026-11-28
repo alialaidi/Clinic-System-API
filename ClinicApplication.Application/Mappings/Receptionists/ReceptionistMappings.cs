@@ -11,8 +11,16 @@ public static class ReceptionistMappings
 
         return new Receptionist
         {
-            PersonId = createReceptionistDTO.PersonId,
-            CreatedByAdminId = adminId
+            CreatedByAdminId = adminId,
+            Person = new Person
+            {
+                FirstName = createReceptionistDTO.FirstName.Trim(),
+                LastName = createReceptionistDTO.LastName.Trim(),
+                DateOfBirth = createReceptionistDTO.DateOfBirth,
+                Gender = createReceptionistDTO.Gender,
+                Phone = createReceptionistDTO.Phone.Trim(),
+                Address = createReceptionistDTO.Address?.Trim()
+            }
         };
     }
 
@@ -25,6 +33,12 @@ public static class ReceptionistMappings
             Id = receptionist.Id,
             FirstName = receptionist.Person?.FirstName ?? string.Empty,
             LastName = receptionist.Person?.LastName ?? string.Empty,
+            Email = receptionist.Person?.User?.Email ?? string.Empty,
+            Phone = receptionist.Person?.Phone ?? string.Empty,
+            DateOfBirth = receptionist.Person?.DateOfBirth,
+            Gender = receptionist.Person?.Gender,
+            Address = receptionist.Person?.Address,
+            IsActive = receptionist.Person?.User?.IsActive,
             CreatedByAdminName = string.Join(" ",
                 new[]
                 {

@@ -1,5 +1,6 @@
 ﻿using ClinicApplication.Application.Common;
 using ClinicApplication.Application.DTOs.Doctors;
+using ClinicApplication.Application.DTOs.Staff;
 using ClinicApplication.Application.Interfaces.Services;
 using ClinicApplication.Application.Mappings.Doctors;
 using ClinicApplication.Domain.Entities;
@@ -16,10 +17,12 @@ namespace ClinicApplication.Application.Services
     {
         private readonly IDoctorRepository _doctorRepository;
         private readonly IUnitOfWork _unitOfWork;
-        public DoctorService(IDoctorRepository doctorRepository, IUnitOfWork uow)
+        private readonly IPasswordHashService _passwordHashService;
+        public DoctorService(IDoctorRepository doctorRepository, IUnitOfWork uow, IPasswordHashService passwordHashService)
         {
             _doctorRepository = doctorRepository;
             _unitOfWork = uow;
+            _passwordHashService = passwordHashService;
         }
 
         public async Task<List<DoctorDTO>> GetAllDoctorsAsync()
@@ -35,20 +38,57 @@ namespace ClinicApplication.Application.Services
         }
        
 
-        public async Task<Result> CreateDoctorAsync(CreateDoctorDTO createDoctorDTO)
+        public async Task<Result<CreateStaffAccountResponseDTO>> CreateDoctorAsync(CreateDoctorDTO createDoctorDTO, int adminUserId)
         {
             if (!await _doctorRepository.DepartmentExistsAsync(createDoctorDTO.DepartmentId))
-                return Result.NotFound("The specified department was not found");
+                return Result<CreateStaffAccountResponseDTO>.NotFound("The specified department was not found");
+
+            var email = createDoctorDTO.Email.Trim();
+            if (await _doctorRepository.UserExistsByEmailAsync(email))
+                return Result<CreateStaffAccountResponseDTO>.Conflict("A user with the specified email already exists");
+
+            var adminId = await _doctorRepository.GetAdminIdByUserIdAsync(adminUserId);
+            if (adminId is null)
+                return Result<CreateStaffAccountResponseDTO>.NotFound("The authenticated admin was not found");
+
+            var temporaryPassword = TemporaryPasswordGenerator.Generate();
             var doctor = createDoctorDTO.ToEntity();
-            await _doctorRepository.CreateDoctorAsync(doctor);
-            await _unitOfWork.CommitAsync();
-            return Result.Success(doctor.Id);
+            doctor.CreatedByAdminId = adminId.Value;
+            var user = new User
+            {
+                Person = doctor.Person,
+                Email = email,
+                Role = 1,
+                MustChangePassword = true,
+                IsActive = true
+            };
+            user.PasswordHash = _passwordHashService.HashPassword(user, temporaryPassword);
+            doctor.Person.User = user;
+
+            await _unitOfWork.BeginTransactionAsync();
+            try
+            {
+                await _doctorRepository.CreateDoctorAsync(doctor);
+                await _unitOfWork.CommitTransactionAsync();
+            }
+            catch
+            {
+                await _unitOfWork.RollbackTransactionAsync();
+                throw;
+            }
+
+            return Result<CreateStaffAccountResponseDTO>.Success(new CreateStaffAccountResponseDTO
+            {
+                Id = doctor.Id,
+                Email = email,
+                TemporaryPassword = temporaryPassword
+            });
         }
 
 
         public async Task<Result> UpdateDoctorAsync(int doctorId, UpdateDoctorDTO updateDoctorDTO)
         {
-            var doctor = await _doctorRepository.GetDoctorByIdAsync(doctorId);
+            var doctor = await _doctorRepository.GetDoctorForUpdateAsync(doctorId);
             if (doctor is null)
                 return Result.NotFound("The doctor was not found");
             
@@ -63,7 +103,7 @@ namespace ClinicApplication.Application.Services
 
         public async Task<Result> MoveDoctorAsync(int doctorId, int newDepartmentId)
         {
-            var doctor = await _doctorRepository.GetDoctorByIdAsync(doctorId);
+            var doctor = await _doctorRepository.GetDoctorForUpdateAsync(doctorId);
             if (doctor is null)
                 return Result.NotFound("The doctor was not found");
 

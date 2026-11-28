@@ -26,7 +26,15 @@ public class ReceptionistRepository : IReceptionistRepository
                 Person = new Person
                 {
                     FirstName = receptionist.Person.FirstName,
-                    LastName = receptionist.Person.LastName
+                    LastName = receptionist.Person.LastName,
+                    DateOfBirth = receptionist.Person.DateOfBirth,
+                    Gender = receptionist.Person.Gender,
+                    Phone = receptionist.Person.Phone,
+                    Address = receptionist.Person.Address,
+                    User = _context.Users
+                        .Where(user => user.PersonId == receptionist.PersonId)
+                        .Select(user => new User { Id = user.Id, PersonId = user.PersonId, Email = user.Email, IsActive = user.IsActive })
+                        .FirstOrDefault()
                 },
                 CreatedByAdmin = new Admin
                 {
@@ -63,11 +71,8 @@ public class ReceptionistRepository : IReceptionistRepository
                 (user, admin) => (int?)admin.Id)
             .FirstOrDefaultAsync();
 
-    public Task<bool> PersonExistsAsync(int personId)
-        => _context.Persons.AnyAsync(person => person.Id == personId);
-
-    public Task<bool> ReceptionistExistsForPersonAsync(int personId)
-        => _context.Receptionists.AnyAsync(receptionist => receptionist.PersonId == personId);
+    public Task<bool> UserExistsByEmailAsync(string email)
+        => _context.Users.AnyAsync(user => user.Email == email);
 
     public async Task<Receptionist> CreateReceptionistAsync(Receptionist receptionist)
     {

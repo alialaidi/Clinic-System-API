@@ -48,6 +48,8 @@ builder.Services.AddCors(options =>
         .WithOrigins(
             "http://localhost:4200",
             "https://localhost:4200",
+            "http://localhost:4201",
+            "https://localhost:4201",
             "http://localhost:4000",
             "https://localhost:4000")
         .AllowAnyHeader()
