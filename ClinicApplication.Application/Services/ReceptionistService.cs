@@ -1,8 +1,10 @@
 using ClinicApplication.Application.Common;
 using ClinicApplication.Application.DTOs.Receptionists;
+using ClinicApplication.Application.DTOs.Staff;
 using ClinicApplication.Application.Interfaces.Services;
 using ClinicApplication.Application.Mappings.Receptionists;
 using ClinicApplication.Domain.Interfaces.Repositories;
+using ClinicApplication.Domain.Entities;
 
 namespace ClinicApplication.Application.Services;
 
@@ -10,11 +12,13 @@ public class ReceptionistService : IReceptionistService
 {
     private readonly IReceptionistRepository _receptionistRepository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IPasswordHashService _passwordHashService;
 
-    public ReceptionistService(IReceptionistRepository receptionistRepository, IUnitOfWork unitOfWork)
+    public ReceptionistService(IReceptionistRepository receptionistRepository, IUnitOfWork unitOfWork, IPasswordHashService passwordHashService)
     {
         _receptionistRepository = receptionistRepository;
         _unitOfWork = unitOfWork;
+        _passwordHashService = passwordHashService;
     }
 
     public async Task<List<ReceptionistDTO>> GetAllReceptionistsAsync()
@@ -55,23 +59,46 @@ public class ReceptionistService : IReceptionistService
         return Result.Success();
     }
 
-    public async Task<Result> CreateReceptionistAsync(CreateReceptionistDTO createReceptionistDTO, int userId)
+    public async Task<Result<CreateStaffAccountResponseDTO>> CreateReceptionistAsync(CreateReceptionistDTO createReceptionistDTO, int userId)
     {
-        if (!await _receptionistRepository.PersonExistsAsync(createReceptionistDTO.PersonId))
-            return Result.NotFound("The specified person was not found");
-
-        if (await _receptionistRepository.ReceptionistExistsForPersonAsync(createReceptionistDTO.PersonId))
-            return Result.Conflict("The person is already registered as a receptionist");
+        var email = createReceptionistDTO.Email.Trim();
+        if (await _receptionistRepository.UserExistsByEmailAsync(email))
+            return Result<CreateStaffAccountResponseDTO>.Conflict("A user with the specified email already exists");
 
         var adminId = await _receptionistRepository.GetAdminIdByUserIdAsync(userId);
         if (adminId is null)
-            return Result.NotFound("The authenticated admin was not found");
+            return Result<CreateStaffAccountResponseDTO>.NotFound("The authenticated admin was not found");
 
         var receptionist = createReceptionistDTO.ToEntity(adminId.Value);
+        var temporaryPassword = TemporaryPasswordGenerator.Generate();
+        var user = new User
+        {
+            Person = receptionist.Person,
+            Email = email,
+            Role = 2,
+            MustChangePassword = true,
+            IsActive = true
+        };
+        user.PasswordHash = _passwordHashService.HashPassword(user, temporaryPassword);
+        receptionist.Person.User = user;
 
-        await _receptionistRepository.CreateReceptionistAsync(receptionist);
-        await _unitOfWork.CommitAsync();
+        await _unitOfWork.BeginTransactionAsync();
+        try
+        {
+            await _receptionistRepository.CreateReceptionistAsync(receptionist);
+            await _unitOfWork.CommitTransactionAsync();
+        }
+        catch
+        {
+            await _unitOfWork.RollbackTransactionAsync();
+            throw;
+        }
 
-        return Result.Success(receptionist.Id);
+        return Result<CreateStaffAccountResponseDTO>.Success(new CreateStaffAccountResponseDTO
+        {
+            Id = receptionist.Id,
+            Email = email,
+            TemporaryPassword = temporaryPassword
+        });
     }
 }
