@@ -4,9 +4,9 @@ Iqar Care is an ASP.NET Core Web API for coordinating core clinic operations: st
 
 ## Version
 
-**Current Version: v1.0.0**
+**Current Version: v1.0**
 
-Initial release of the clinic management system.
+Version 1.0 includes the ASP.NET Core Web API and the Angular 17 frontend. This is the initial release; the system remains in its v1.0 stage.
 
 ## Overview
 
@@ -22,7 +22,25 @@ The API supports four account roles: Admin, Receptionist, Doctor, and Client. Ad
 | Database provider     | SQL Server (`Microsoft.EntityFrameworkCore.SqlServer` 8.0.0)                    |
 | Authentication        | JWT Bearer; `Microsoft.AspNetCore.Authentication.JwtBearer` 8.0.31              |
 | API documentation     | Swashbuckle.AspNetCore 6.6.2; Swagger UI enabled in Development                 |
+| Frontend              | Angular 17.3, TypeScript 5.4, RxJS 7.8                                          |
+| Frontend rendering    | Angular SSR and prerendering configured with Express                            |
 | Other                 | Built-in dependency injection, LINQ, asynchronous service/repository operations |
+
+## Frontend (Angular 17)
+
+The `ClinicApplication.Frontend/ClinicApp` directory contains the Angular 17 application, configured to communicate with the ASP.NET Core API. The current UI includes a login flow and role-specific dashboards for Admin, Receptionist, Doctor, and Client users.
+
+The frontend uses Angular Router for navigation, shared authentication services and models, a route guard for protected access, and an HTTP interceptor to attach the authentication token to API requests. Feature areas are organized into role-based dashboard components and API services. Angular server-side rendering (SSR) and prerendering are configured through `@angular/ssr` and Express.
+
+To run the frontend locally:
+
+```powershell
+cd .\ClinicApplication.Frontend\ClinicApp
+npm install
+npm start
+```
+
+Set the API base URL in `src/environments/environment.ts` to match the API address used in your environment. The API must be running and reachable by the frontend. Build the frontend with `npm run build`.
 
 ## Architecture
 
@@ -215,9 +233,9 @@ The repository also contains a separate `Clinic-System-API/` tree that is not re
 
 ## Roadmap — Upcoming Features
 
-### Implemented in v1.0.0
+### Implemented in v1.0
 
-Authentication and role authorization, staff/department management, receptionist-led client registration, appointment scheduling and status handling, doctor-owned medical records and prescriptions, appointment-linked payments, and client self-service reads are implemented as described above.
+Authentication and role authorization, staff/department management, receptionist-led client registration, appointment scheduling and status handling, doctor-owned medical records and prescriptions, appointment-linked payments, client self-service reads, and the Angular 17 frontend with role-specific dashboards are implemented as described above.
 
 ### Potential Future Enhancements
 
@@ -233,6 +251,6 @@ These are suggestions for consideration, not approved commitments:
 
 ## Project Status
 
-- **Current version:** v1.0.0
-- **Status:** Initial release / ongoing development
+- **Current version:** v1.0
+- **Status:** Version 1.0; initial release with ongoing development
 - **Future enhancements:** Under consideration; the project is expected to evolve over time.
