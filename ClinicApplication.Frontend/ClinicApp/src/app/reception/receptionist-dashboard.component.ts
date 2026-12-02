@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject } from '@angular/core';
+import { Component, inject, ViewEncapsulation } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -15,6 +15,9 @@ import {
   ReceptionistUser,
   ReceptionPayment,
 } from './receptionist-api.service';
+import { ReceptionistAppointmentsSectionComponent } from './sections/appointments/receptionist-appointments-section.component';
+import { ReceptionistPatientsSectionComponent } from './sections/patients/receptionist-patients-section.component';
+import { ReceptionistPaymentsSectionComponent } from './sections/payments/receptionist-payments-section.component';
 
 type ReceptionSection =
   | 'overview'
@@ -36,9 +39,17 @@ type ReceptionModal =
 @Component({
   selector: 'app-receptionist-dashboard',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    RouterLink,
+    ReceptionistAppointmentsSectionComponent,
+    ReceptionistPatientsSectionComponent,
+    ReceptionistPaymentsSectionComponent,
+  ],
   templateUrl: './receptionist-dashboard.component.html',
   styleUrl: './receptionist-dashboard.component.css',
+  encapsulation: ViewEncapsulation.None,
   styles: [':host{display:block;min-height:100vh}'],
 })
 export class ReceptionistDashboardComponent {

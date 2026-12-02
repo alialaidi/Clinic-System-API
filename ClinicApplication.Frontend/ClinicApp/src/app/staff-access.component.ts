@@ -3,7 +3,7 @@ import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { RouterLink } from '@angular/router';
-import { AdminApiService, CurrentUser } from './admin/admin-api.service';
+import { AdminApiService, CurrentUser } from './admin/services/admin-api.service';
 import { AuthService } from './core/auth.service';
 
 @Component({

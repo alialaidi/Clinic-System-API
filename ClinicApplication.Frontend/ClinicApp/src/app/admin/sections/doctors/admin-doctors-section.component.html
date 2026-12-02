@@ -1,0 +1,114 @@
+            <section class="ad-content-card">
+              <div class="ad-card-heading">
+                <div>
+                  <h2>Medical team</h2>
+                  <p>
+                    Create staff accounts, update assignments, or manage access.
+                  </p>
+                </div>
+                <label class="ad-search"
+                  ><span aria-hidden="true">⌕</span
+                  ><input
+                    type="search"
+                    aria-label="Search doctors by name, department, or specialty"
+                    placeholder="Search name or specialty"
+                    [value]="searchTerm"
+                    (input)="searchTermChange.emit($any($event.target).value)"
+                /></label>
+              </div>
+              @if (doctors.length) {
+                <div class="ad-table-scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>DOCTOR</th>
+                        <th>EMAIL</th>
+                        <th>DEPARTMENT</th>
+                        <th>SPECIALIZATION</th>
+                        <th>ACCOUNT ACCESS</th>
+                        <th>ACTIONS</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (doctor of doctors; track doctor.id) {
+                        <tr>
+                          <td>
+                            <span class="ad-person-cell"
+                              ><span class="ad-person-avatar">{{
+                                doctor.firstName.charAt(0)
+                              }}</span
+                              ><span
+                                ><b>{{ doctor.fullName }}</b
+                                ><small>ID {{ doctor.id }}</small></span
+                              ></span
+                            >
+                          </td>
+                          <td>{{ doctor.email || "—" }}</td>
+                          <td>
+                            <span class="ad-department-name">{{
+                              doctor.departmentName || "Unassigned"
+                            }}</span>
+                          </td>
+                          <td>
+                            {{ doctor.specialization || "General practice" }}
+                          </td>
+                          <td>
+                            @if (doctor.isActive === true) {
+                              <span class="ad-status-pill ad-status-on"
+                                >Active</span
+                              ><button
+                                class="ad-text-action ad-danger-text"
+                                type="button"
+                                (click)="statusChange.emit({ doctor, isActive: false })"
+                              >
+                                Deactivate
+                              </button>
+                            } @else if (doctor.isActive === false) {
+                              <span class="ad-status-pill ad-status-off"
+                                >Inactive</span
+                              ><button
+                                class="ad-text-action"
+                                type="button"
+                                (click)="statusChange.emit({ doctor, isActive: true })"
+                              >
+                                Activate
+                              </button>
+                            } @else {
+                              <span class="ad-status-pill ad-status-off"
+                                >No account</span
+                              >
+                            }
+                          </td>
+                          <td>
+                            <div class="ad-row-actions">
+                              <button
+                                class="ad-small-button"
+                                type="button"
+                                (click)="edit.emit(doctor)"
+                              >
+                                Edit details</button
+                              ><button
+                                class="ad-small-button ad-move-button"
+                                type="button"
+                                (click)="move.emit(doctor)"
+                                [disabled]="departmentCount < 2"
+                              >
+                                Move department
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <div class="ad-empty-state">
+                  {{
+                    searchTerm
+                      ? "No doctors match your search."
+                      : "No doctors have been added yet."
+                  }}
+                </div>
+              }
+            </section>

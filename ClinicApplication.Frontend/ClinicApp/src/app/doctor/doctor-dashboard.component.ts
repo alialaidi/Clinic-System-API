@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject } from '@angular/core';
+import { Component, inject, ViewEncapsulation } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -14,6 +14,7 @@ import {
   PatientMedicalHistory,
   PrescriptionItem,
 } from './doctor-api.service';
+import { DoctorScheduleSectionComponent } from './sections/schedule/doctor-schedule-section.component';
 
 type DoctorSection = 'overview' | 'schedule' | 'account';
 type DoctorModal = 'appointment' | 'record' | 'prescription' | null;
@@ -21,9 +22,15 @@ type DoctorModal = 'appointment' | 'record' | 'prescription' | null;
 @Component({
   selector: 'app-doctor-dashboard',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    RouterLink,
+    DoctorScheduleSectionComponent,
+  ],
   templateUrl: './doctor-dashboard.component.html',
   styleUrl: './doctor-dashboard.component.css',
+  encapsulation: ViewEncapsulation.None,
 })
 export class DoctorDashboardComponent {
   private readonly fb = inject(FormBuilder);

@@ -1,0 +1,67 @@
+            <section class="ad-content-card ad-department-toolbar">
+              <div class="ad-card-heading">
+                <div>
+                  <h2>Clinic departments</h2>
+                  <p>Keep medical teams organized and easy to find.</p>
+                </div>
+                <label class="ad-search"
+                  ><span aria-hidden="true">⌕</span
+                  ><input
+                    type="search"
+                    aria-label="Search departments"
+                    placeholder="Search departments"
+                    [value]="searchTerm"
+                    (input)="searchTermChange.emit($any($event.target).value)"
+                /></label>
+              </div>
+            </section>
+            <section class="ad-department-grid">
+              @for (department of departments; track department.id) {
+                <article class="ad-department-card">
+                  <div class="ad-department-card-top">
+                    <span class="ad-department-symbol ad-large">✳</span
+                    ><span class="ad-count-pill"
+                      >{{ getDoctorCount(department.id) }} doctors</span
+                    >
+                  </div>
+                  <h2>{{ department.name }}</h2>
+                  <p>
+                    {{ department.description || "No description provided." }}
+                  </p>
+                  <div class="ad-department-actions">
+                    <button
+                      class="ad-small-button"
+                      type="button"
+                      (click)="edit.emit(department)"
+                    >
+                      Edit</button
+                    ><button
+                      class="ad-small-button"
+                      type="button"
+                      [disabled]="
+                        getDoctorCount(department.id) === 0 ||
+                        departmentCount < 2
+                      "
+                      (click)="transfer.emit(department)"
+                    >
+                      Transfer doctors</button
+                    ><button
+                      class="ad-small-button ad-danger-outline"
+                      type="button"
+                      (click)="remove.emit(department)"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </article>
+              }
+              @if (!departments.length) {
+                <div class="ad-empty-state">
+                  {{
+                    searchTerm
+                      ? "No departments match your search."
+                      : "No departments yet. Add one to organize the medical team."
+                  }}
+                </div>
+              }
+            </section>

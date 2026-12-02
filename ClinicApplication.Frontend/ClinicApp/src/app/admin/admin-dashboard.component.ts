@@ -1,18 +1,22 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { RouterLink } from '@angular/router';
-import { forkJoin } from 'rxjs';
 import {
-  AdminApiService,
   CurrentUser,
   Department,
   Doctor,
   Receptionist,
   StaffAccountCreated,
-} from './admin-api.service';
+} from './services/admin-api.service';
 import { AuthService } from '../core/auth.service';
+import { AdminFormsFactory } from './forms/admin-forms.factory';
+import { AdminWorkspaceService } from './services/admin-workspace.service';
+import { AdminDoctorsSectionComponent } from './sections/doctors/admin-doctors-section.component';
+import { AdminDepartmentsSectionComponent } from './sections/departments/admin-departments-section.component';
+import { AdminReceptionistsSectionComponent } from './sections/receptionists/admin-receptionists-section.component';
+import { AdminModalsComponent } from './modals/admin-modals.component';
 
 type AdminSection =
   | 'overview'
@@ -34,15 +38,22 @@ type AdminModal =
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    AdminDoctorsSectionComponent,
+    AdminDepartmentsSectionComponent,
+    AdminReceptionistsSectionComponent,
+    AdminModalsComponent,
+  ],
   templateUrl: './admin-dashboard.component.html',
   styles: [':host{display:block;min-height:100vh}'],
 })
 export class AdminDashboardComponent {
-  private readonly fb = inject(FormBuilder);
-  private readonly api = inject(AdminApiService);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly forms = inject(AdminFormsFactory).create();
+  private readonly workspace = inject(AdminWorkspaceService);
 
   doctors: Doctor[] = [];
   receptionists: Receptionist[] = [];
@@ -63,59 +74,14 @@ export class AdminDashboardComponent {
   transferSource: Department | null = null;
   createdAccount: StaffAccountCreated | null = null;
 
-  readonly doctorCreateForm = this.fb.nonNullable.group({
-    firstName: ['', [Validators.required, Validators.maxLength(100)]],
-    lastName: ['', [Validators.required, Validators.maxLength(100)]],
-    dateOfBirth: [''],
-    gender: [''],
-    phone: ['', [Validators.required, Validators.maxLength(20)]],
-    address: ['', Validators.maxLength(200)],
-    email: [
-      '',
-      [Validators.required, Validators.email, Validators.maxLength(100)],
-    ],
-    departmentId: [0, [Validators.required, Validators.min(1)]],
-    specialization: ['', Validators.maxLength(100)],
-  });
-  readonly doctorEditForm = this.fb.nonNullable.group({
-    departmentId: [0, [Validators.required, Validators.min(1)]],
-    specialization: ['', Validators.maxLength(100)],
-  });
-  readonly doctorMoveForm = this.fb.nonNullable.group({
-    destinationDepartmentId: [0, [Validators.required, Validators.min(1)]],
-  });
-  readonly receptionistCreateForm = this.fb.nonNullable.group({
-    firstName: ['', [Validators.required, Validators.maxLength(100)]],
-    lastName: ['', [Validators.required, Validators.maxLength(100)]],
-    dateOfBirth: [''],
-    gender: [''],
-    phone: ['', [Validators.required, Validators.maxLength(20)]],
-    address: ['', Validators.maxLength(200)],
-    email: [
-      '',
-      [Validators.required, Validators.email, Validators.maxLength(100)],
-    ],
-  });
-  readonly receptionistEditForm = this.fb.nonNullable.group({
-    firstName: ['', [Validators.required, Validators.maxLength(100)]],
-    lastName: ['', [Validators.required, Validators.maxLength(100)]],
-    dateOfBirth: [''],
-    gender: [''],
-    phone: ['', [Validators.required, Validators.maxLength(20)]],
-    address: ['', Validators.maxLength(200)],
-  });
-  readonly departmentForm = this.fb.nonNullable.group({
-    name: ['', [Validators.required, Validators.maxLength(100)]],
-    description: ['', Validators.maxLength(300)],
-  });
-  readonly transferForm = this.fb.nonNullable.group({
-    destinationDepartmentId: [0, [Validators.required, Validators.min(1)]],
-  });
-  readonly passwordForm = this.fb.nonNullable.group({
-    currentPassword: ['', Validators.required],
-    newPassword: ['', [Validators.required, Validators.minLength(8)]],
-    confirmPassword: ['', Validators.required],
-  });
+  readonly doctorCreateForm = this.forms.doctorCreateForm;
+  readonly doctorEditForm = this.forms.doctorEditForm;
+  readonly doctorMoveForm = this.forms.doctorMoveForm;
+  readonly receptionistCreateForm = this.forms.receptionistCreateForm;
+  readonly receptionistEditForm = this.forms.receptionistEditForm;
+  readonly departmentForm = this.forms.departmentForm;
+  readonly transferForm = this.forms.transferForm;
+  readonly passwordForm = this.forms.passwordForm;
 
   constructor() {
     this.loadOverview();
@@ -187,12 +153,7 @@ export class AdminDashboardComponent {
   loadOverview(): void {
     this.isLoading = true;
     this.loadError = '';
-    forkJoin({
-      doctors: this.api.getDoctors(),
-      receptionists: this.api.getReceptionists(),
-      departments: this.api.getDepartments(),
-      currentUser: this.api.getCurrentUser(),
-    }).subscribe({
+    this.workspace.loadOverview().subscribe({
       next: (data) => {
         this.doctors = data.doctors;
         this.receptionists = data.receptionists;
@@ -203,7 +164,7 @@ export class AdminDashboardComponent {
       },
       error: (error: HttpErrorResponse) => {
         this.isLoading = false;
-        this.loadError = this.apiError(
+        this.loadError = this.workspace.errorMessage(
           error,
           'We could not load the admin workspace.',
         );
@@ -228,7 +189,7 @@ export class AdminDashboardComponent {
   }
 
   openDoctorEdit(doctor: Doctor): void {
-    this.api.getDoctor(doctor.id).subscribe({
+    this.workspace.getDoctor(doctor.id).subscribe({
       next: (details) => {
         this.editingDoctor = details;
         this.doctorEditForm.reset({
@@ -238,7 +199,7 @@ export class AdminDashboardComponent {
         this.openModal('doctor-edit');
       },
       error: (error: HttpErrorResponse) =>
-        (this.actionError = this.apiError(
+        (this.actionError = this.workspace.errorMessage(
           error,
           'Doctor details could not be loaded.',
         )),
@@ -256,7 +217,7 @@ export class AdminDashboardComponent {
     this.isSaving = true;
     this.actionError = '';
     if (this.editingDoctor) {
-      this.api
+      this.workspace
         .updateDoctor(this.editingDoctor.id, this.doctorEditForm.getRawValue())
         .subscribe({
           next: () => this.finishAction('Doctor details updated.'),
@@ -266,7 +227,7 @@ export class AdminDashboardComponent {
     }
 
     const value = this.doctorCreateForm.getRawValue();
-    this.api
+    this.workspace
       .createDoctor({
         firstName: value.firstName.trim(),
         lastName: value.lastName.trim(),
@@ -331,7 +292,7 @@ export class AdminDashboardComponent {
     this.actionError = '';
     if (this.editingReceptionist) {
       const value = this.receptionistEditForm.getRawValue();
-      this.api
+      this.workspace
         .updateReceptionist(this.editingReceptionist.id, {
           ...value,
           firstName: value.firstName.trim(),
@@ -349,7 +310,7 @@ export class AdminDashboardComponent {
     }
 
     const value = this.receptionistCreateForm.getRawValue();
-    this.api
+    this.workspace
       .createReceptionist({
         firstName: value.firstName.trim(),
         lastName: value.lastName.trim(),
@@ -401,8 +362,8 @@ export class AdminDashboardComponent {
       description: value.description.trim() || null,
     };
     const request = this.editingDepartment
-      ? this.api.updateDepartment(this.editingDepartment.id, payload)
-      : this.api.createDepartment(payload);
+      ? this.workspace.updateDepartment(this.editingDepartment.id, payload)
+      : this.workspace.createDepartment(payload);
     request.subscribe({
       next: () =>
         this.finishAction(
@@ -427,7 +388,7 @@ export class AdminDashboardComponent {
     }
     this.isSaving = true;
     this.actionError = '';
-    this.api
+    this.workspace
       .transferDepartmentDoctors(
         this.transferSource.id,
         this.transferForm.controls.destinationDepartmentId.value,
@@ -452,7 +413,7 @@ export class AdminDashboardComponent {
     }
     this.isSaving = true;
     this.actionError = '';
-    this.api
+    this.workspace
       .moveDoctor(
         this.movingDoctor.id,
         this.doctorMoveForm.controls.destinationDepartmentId.value,
@@ -473,14 +434,14 @@ export class AdminDashboardComponent {
       )
     )
       return;
-    this.api.setDoctorStatus(doctor.id, isActive).subscribe({
+    this.workspace.setDoctorStatus(doctor.id, isActive).subscribe({
       next: () => {
         doctor.isActive = isActive;
         this.notice = `${doctor.fullName}'s account is now ${isActive ? 'active' : 'inactive'}.`;
         this.actionError = '';
       },
       error: (error: HttpErrorResponse) =>
-        (this.actionError = this.apiError(
+        (this.actionError = this.workspace.errorMessage(
           error,
           'The doctor status could not be changed.',
         )),
@@ -494,14 +455,14 @@ export class AdminDashboardComponent {
       )
     )
       return;
-    this.api.setReceptionistStatus(person.id, isActive).subscribe({
+    this.workspace.setReceptionistStatus(person.id, isActive).subscribe({
       next: () => {
         person.isActive = isActive;
         this.notice = `${person.fullName}'s account is now ${isActive ? 'active' : 'inactive'}.`;
         this.actionError = '';
       },
       error: (error: HttpErrorResponse) =>
-        (this.actionError = this.apiError(
+        (this.actionError = this.workspace.errorMessage(
           error,
           'The receptionist status could not be changed.',
         )),
@@ -515,14 +476,14 @@ export class AdminDashboardComponent {
       )
     )
       return;
-    this.api.deleteDepartment(department.id).subscribe({
+    this.workspace.deleteDepartment(department.id).subscribe({
       next: () => {
         this.notice = 'Department deleted.';
         this.actionError = '';
         this.loadOverview();
       },
       error: (error: HttpErrorResponse) =>
-        (this.actionError = this.apiError(
+        (this.actionError = this.workspace.errorMessage(
           error,
           'The department could not be deleted. Transfer its doctors first.',
         )),
@@ -542,7 +503,7 @@ export class AdminDashboardComponent {
     }
     this.isSaving = true;
     this.actionError = '';
-    this.api.changePassword(currentPassword, newPassword).subscribe({
+    this.workspace.changePassword(currentPassword, newPassword).subscribe({
       next: () => {
         this.isSaving = false;
         this.passwordForm.reset({
@@ -594,16 +555,10 @@ export class AdminDashboardComponent {
 
   private failAction(error: HttpErrorResponse): void {
     this.isSaving = false;
-    this.actionError = this.apiError(
+    this.actionError = this.workspace.errorMessage(
       error,
       'The request could not be completed.',
     );
   }
 
-  private apiError(error: HttpErrorResponse, fallback: string): string {
-    if (error.status === 0)
-      return 'Cannot reach the API. Check the API process, CORS, and HTTPS certificate.';
-    if (error.status === 401) return 'Your session expired. Sign in again.';
-    return error.error?.detail ?? error.error?.title ?? fallback;
-  }
 }
