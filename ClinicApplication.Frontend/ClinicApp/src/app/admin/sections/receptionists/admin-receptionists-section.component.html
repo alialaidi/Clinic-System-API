@@ -1,0 +1,97 @@
+            <section class="ad-content-card">
+              <div class="ad-card-heading">
+                <div>
+                  <h2>Reception team</h2>
+                  <p>Update staff details and manage account access.</p>
+                </div>
+                <label class="ad-search"
+                  ><span aria-hidden="true">⌕</span
+                  ><input
+                    type="search"
+                    aria-label="Search receptionists by name or phone"
+                    placeholder="Search name or phone"
+                    [value]="searchTerm"
+                    (input)="searchTermChange.emit($any($event.target).value)"
+                /></label>
+              </div>
+              @if (receptionists.length) {
+                <div class="ad-table-scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>RECEPTIONIST</th>
+                        <th>EMAIL</th>
+                        <th>PHONE</th>
+                        <th>DATE OF BIRTH</th>
+                        <th>ACCOUNT ACCESS</th>
+                        <th>ACTIONS</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (person of receptionists; track person.id) {
+                        <tr>
+                          <td>
+                            <span class="ad-person-cell"
+                              ><span class="ad-person-avatar ad-blue-avatar">{{
+                                person.firstName.charAt(0)
+                              }}</span
+                              ><span
+                                ><b>{{ person.fullName }}</b
+                                ><small>ID {{ person.id }}</small></span
+                              ></span
+                            >
+                          </td>
+                          <td>{{ person.email || "—" }}</td>
+                          <td>{{ person.phone }}</td>
+                          <td>{{ person.dateOfBirth || "—" }}</td>
+                          <td>
+                            @if (person.isActive === true) {
+                              <span class="ad-status-pill ad-status-on"
+                                >Active</span
+                              ><button
+                                class="ad-text-action ad-danger-text"
+                                type="button"
+                                (click)="statusChange.emit({ person, isActive: false })"
+                              >
+                                Deactivate
+                              </button>
+                            } @else if (person.isActive === false) {
+                              <span class="ad-status-pill ad-status-off"
+                                >Inactive</span
+                              ><button
+                                class="ad-text-action"
+                                type="button"
+                                (click)="statusChange.emit({ person, isActive: true })"
+                              >
+                                Activate
+                              </button>
+                            } @else {
+                              <span class="ad-status-pill ad-status-off"
+                                >No account</span
+                              >
+                            }
+                          </td>
+                          <td>
+                            <button
+                              class="ad-small-button"
+                              type="button"
+                              (click)="edit.emit(person)"
+                            >
+                              Edit
+                            </button>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <div class="ad-empty-state">
+                  {{
+                    searchTerm
+                      ? "No receptionists match your search."
+                      : "No receptionists have been added yet."
+                  }}
+                </div>
+              }
+            </section>

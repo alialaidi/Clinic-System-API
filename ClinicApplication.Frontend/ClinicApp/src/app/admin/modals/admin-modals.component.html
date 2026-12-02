@@ -1,0 +1,541 @@
+  @if (activeModal === "doctor-create") {
+    <div class="ad-modal-backdrop">
+      <section
+        class="ad-modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="doctor-modal-title"
+      >
+        <header class="ad-modal-header">
+          <div>
+            <span class="ad-eyebrow">NEW ACCOUNT</span>
+            <h2 id="doctor-modal-title">Add doctor</h2>
+          </div>
+          <button
+            class="ad-modal-close"
+            type="button"
+            aria-label="Close"
+            (click)="close.emit()"
+          >
+            ×
+          </button>
+        </header>
+        <p class="ad-modal-intro">
+          Create a staff profile and a one-time sign-in password.
+        </p>
+        <form
+          class="ad-form-grid"
+          [formGroup]="doctorCreateForm"
+          (ngSubmit)="saveDoctor.emit()"
+        >
+          <label
+            >First name<input
+              formControlName="firstName"
+              autocomplete="given-name" /></label
+          ><label
+            >Last name<input
+              formControlName="lastName"
+              autocomplete="family-name" /></label
+          ><label
+            >Email<input
+              type="email"
+              formControlName="email"
+              autocomplete="email" /></label
+          ><label
+            >Phone<input
+              type="tel"
+              formControlName="phone"
+              autocomplete="tel" /></label
+          ><label
+            >Date of birth<input
+              type="date"
+              formControlName="dateOfBirth" /></label
+          ><label
+            >Gender<select formControlName="gender">
+              <option value="">Prefer not to say</option>
+              <option value="F">Female</option>
+              <option value="M">Male</option>
+            </select></label
+          ><label
+            >Department<select formControlName="departmentId">
+              <option [ngValue]="0" disabled>Select department</option>
+              @for (department of departments; track department.id) {
+                <option [ngValue]="department.id">{{ department.name }}</option>
+              }
+            </select></label
+          ><label
+            >Specialization<input
+              formControlName="specialization"
+              placeholder="e.g. Cardiology" /></label
+          ><label class="ad-full-field"
+            >Address<input
+              formControlName="address"
+              autocomplete="street-address"
+          /></label>
+          @if (doctorCreateForm.invalid && doctorCreateForm.touched) {
+            <small class="ad-field-hint ad-error-hint ad-full-field"
+              >Complete required fields. Email must be valid and a department
+              must be selected.</small
+            >
+          }
+          <div class="ad-modal-actions ad-full-field">
+            <button
+              class="ad-secondary-button"
+              type="button"
+              (click)="close.emit()"
+            >
+              Cancel</button
+            ><button
+              class="ad-primary-button"
+              type="submit"
+              [disabled]="isSaving"
+            >
+              {{ isSaving ? "Creating…" : "Create doctor" }}
+            </button>
+          </div>
+        </form>
+        @if (actionError) {
+          <p class="ad-modal-error" role="alert">{{ actionError }}</p>
+        }
+      </section>
+    </div>
+  }
+
+  @if (activeModal === "doctor-edit") {
+    <div class="ad-modal-backdrop">
+      <section
+        class="ad-modal-card ad-narrow-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="doctor-edit-title"
+      >
+        <header class="ad-modal-header">
+          <div>
+            <span class="ad-eyebrow">DOCTOR PROFILE</span>
+            <h2 id="doctor-edit-title">Edit {{ editingDoctor?.fullName }}</h2>
+          </div>
+          <button
+            class="ad-modal-close"
+            type="button"
+            aria-label="Close"
+            (click)="close.emit()"
+          >
+            ×
+          </button>
+        </header>
+        <form
+          class="ad-stack-form"
+          [formGroup]="doctorEditForm"
+          (ngSubmit)="saveDoctor.emit()"
+        >
+          <label
+            >Department<select formControlName="departmentId">
+              @for (department of departments; track department.id) {
+                <option [ngValue]="department.id">{{ department.name }}</option>
+              }
+            </select></label
+          ><label
+            >Specialization<input formControlName="specialization"
+          /></label>
+          <div class="ad-modal-actions">
+            <button
+              class="ad-secondary-button"
+              type="button"
+              (click)="close.emit()"
+            >
+              Cancel</button
+            ><button
+              class="ad-primary-button"
+              type="submit"
+              [disabled]="isSaving"
+            >
+              Save changes
+            </button>
+          </div>
+        </form>
+        @if (actionError) {
+          <p class="ad-modal-error" role="alert">{{ actionError }}</p>
+        }
+      </section>
+    </div>
+  }
+
+  @if (activeModal === "doctor-move" && movingDoctor) {
+    <div class="ad-modal-backdrop">
+      <section
+        class="ad-modal-card ad-narrow-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="doctor-move-title"
+      >
+        <header class="ad-modal-header">
+          <div>
+            <span class="ad-eyebrow">MEDICAL TEAM</span>
+            <h2 id="doctor-move-title">Move {{ movingDoctor.fullName }}</h2>
+          </div>
+          <button
+            class="ad-modal-close"
+            type="button"
+            aria-label="Close"
+            (click)="close.emit()"
+          >
+            ×
+          </button>
+        </header>
+        <p class="ad-modal-intro">
+          Current department:
+          <b>{{ movingDoctor.departmentName || "Unassigned" }}</b
+          >. Choose the destination department.
+        </p>
+        <form
+          class="ad-stack-form"
+          [formGroup]="doctorMoveForm"
+          (ngSubmit)="moveDoctor.emit()"
+        >
+          <label
+            >Destination department<select
+              formControlName="destinationDepartmentId"
+            >
+              <option [ngValue]="0" disabled>Choose a department</option>
+              @for (department of departments; track department.id) {
+                @if (department.id !== movingDoctor.departmentId) {
+                  <option [ngValue]="department.id">
+                    {{ department.name }}
+                  </option>
+                }
+              }
+            </select></label
+          >
+          <div class="ad-modal-actions">
+            <button
+              class="ad-secondary-button"
+              type="button"
+              (click)="close.emit()"
+            >
+              Cancel</button
+            ><button
+              class="ad-primary-button"
+              type="submit"
+              [disabled]="isSaving"
+            >
+              {{ isSaving ? "Moving…" : "Move doctor" }}
+            </button>
+          </div>
+        </form>
+        @if (actionError) {
+          <p class="ad-modal-error" role="alert">{{ actionError }}</p>
+        }
+      </section>
+    </div>
+  }
+
+  @if (activeModal === "receptionist-create") {
+    <div class="ad-modal-backdrop">
+      <section
+        class="ad-modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="reception-create-title"
+      >
+        <header class="ad-modal-header">
+          <div>
+            <span class="ad-eyebrow">NEW ACCOUNT</span>
+            <h2 id="reception-create-title">Add receptionist</h2>
+          </div>
+          <button
+            class="ad-modal-close"
+            type="button"
+            aria-label="Close"
+            (click)="close.emit()"
+          >
+            ×
+          </button>
+        </header>
+        <p class="ad-modal-intro">
+          Create a staff profile and a one-time sign-in password.
+        </p>
+        <form
+          class="ad-form-grid"
+          [formGroup]="receptionistCreateForm"
+          (ngSubmit)="saveReceptionist.emit()"
+        >
+          <label>First name<input formControlName="firstName" /></label
+          ><label>Last name<input formControlName="lastName" /></label
+          ><label>Email<input type="email" formControlName="email" /></label
+          ><label>Phone<input type="tel" formControlName="phone" /></label
+          ><label
+            >Date of birth<input
+              type="date"
+              formControlName="dateOfBirth" /></label
+          ><label
+            >Gender<select formControlName="gender">
+              <option value="">Prefer not to say</option>
+              <option value="F">Female</option>
+              <option value="M">Male</option>
+            </select></label
+          ><label class="ad-full-field"
+            >Address<input formControlName="address"
+          /></label>
+          @if (
+            receptionistCreateForm.invalid && receptionistCreateForm.touched
+          ) {
+            <small class="ad-field-hint ad-error-hint ad-full-field"
+              >Complete required fields and enter a valid email address.</small
+            >
+          }
+          <div class="ad-modal-actions ad-full-field">
+            <button
+              class="ad-secondary-button"
+              type="button"
+              (click)="close.emit()"
+            >
+              Cancel</button
+            ><button
+              class="ad-primary-button"
+              type="submit"
+              [disabled]="isSaving"
+            >
+              {{ isSaving ? "Creating…" : "Create receptionist" }}
+            </button>
+          </div>
+        </form>
+        @if (actionError) {
+          <p class="ad-modal-error" role="alert">{{ actionError }}</p>
+        }
+      </section>
+    </div>
+  }
+
+  @if (activeModal === "receptionist-edit") {
+    <div class="ad-modal-backdrop">
+      <section
+        class="ad-modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="reception-edit-title"
+      >
+        <header class="ad-modal-header">
+          <div>
+            <span class="ad-eyebrow">STAFF PROFILE</span>
+            <h2 id="reception-edit-title">
+              Edit {{ editingReceptionist?.fullName }}
+            </h2>
+          </div>
+          <button
+            class="ad-modal-close"
+            type="button"
+            aria-label="Close"
+            (click)="close.emit()"
+          >
+            ×
+          </button>
+        </header>
+        <form
+          class="ad-form-grid"
+          [formGroup]="receptionistEditForm"
+          (ngSubmit)="saveReceptionist.emit()"
+        >
+          <label>First name<input formControlName="firstName" /></label
+          ><label>Last name<input formControlName="lastName" /></label
+          ><label>Phone<input type="tel" formControlName="phone" /></label
+          ><label
+            >Date of birth<input
+              type="date"
+              formControlName="dateOfBirth" /></label
+          ><label
+            >Gender<select formControlName="gender">
+              <option value="">Prefer not to say</option>
+              <option value="F">Female</option>
+              <option value="M">Male</option>
+            </select></label
+          ><label>Address<input formControlName="address" /></label>
+          <div class="ad-modal-actions ad-full-field">
+            <button
+              class="ad-secondary-button"
+              type="button"
+              (click)="close.emit()"
+            >
+              Cancel</button
+            ><button
+              class="ad-primary-button"
+              type="submit"
+              [disabled]="isSaving"
+            >
+              {{ isSaving ? "Saving…" : "Save changes" }}
+            </button>
+          </div>
+        </form>
+        @if (actionError) {
+          <p class="ad-modal-error" role="alert">{{ actionError }}</p>
+        }
+      </section>
+    </div>
+  }
+
+  @if (activeModal === "department") {
+    <div class="ad-modal-backdrop">
+      <section
+        class="ad-modal-card ad-narrow-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="department-modal-title"
+      >
+        <header class="ad-modal-header">
+          <div>
+            <span class="ad-eyebrow">CLINIC SETUP</span>
+            <h2 id="department-modal-title">
+              {{ editingDepartment ? "Edit department" : "Add department" }}
+            </h2>
+          </div>
+          <button
+            class="ad-modal-close"
+            type="button"
+            aria-label="Close"
+            (click)="close.emit()"
+          >
+            ×
+          </button>
+        </header>
+        <form
+          class="ad-stack-form"
+          [formGroup]="departmentForm"
+          (ngSubmit)="saveDepartment.emit()"
+        >
+          <label>Department name<input formControlName="name" /></label
+          ><label
+            >Description<textarea
+              rows="3"
+              formControlName="description"
+            ></textarea>
+          </label>
+          <div class="ad-modal-actions">
+            <button
+              class="ad-secondary-button"
+              type="button"
+              (click)="close.emit()"
+            >
+              Cancel</button
+            ><button
+              class="ad-primary-button"
+              type="submit"
+              [disabled]="isSaving"
+            >
+              {{ isSaving ? "Saving…" : "Save department" }}
+            </button>
+          </div>
+        </form>
+        @if (actionError) {
+          <p class="ad-modal-error" role="alert">{{ actionError }}</p>
+        }
+      </section>
+    </div>
+  }
+
+  @if (activeModal === "transfer") {
+    <div class="ad-modal-backdrop">
+      <section
+        class="ad-modal-card ad-narrow-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="transfer-modal-title"
+      >
+        <header class="ad-modal-header">
+          <div>
+            <span class="ad-eyebrow">DEPARTMENT MANAGEMENT</span>
+            <h2 id="transfer-modal-title">Transfer doctors</h2>
+          </div>
+          <button
+            class="ad-modal-close"
+            type="button"
+            aria-label="Close"
+            (click)="close.emit()"
+          >
+            ×
+          </button>
+        </header>
+        <p class="ad-modal-intro">
+          Move all {{ getDoctorCount(transferSource?.id ?? 0) }} doctors from
+          <b>{{ transferSource?.name }}</b> to another department.
+        </p>
+        <form
+          class="ad-stack-form"
+          [formGroup]="transferForm"
+          (ngSubmit)="transferDoctors.emit()"
+        >
+          <label
+            >Destination department<select
+              formControlName="destinationDepartmentId"
+            >
+              <option [ngValue]="0" disabled>Select destination</option>
+              @for (department of departments; track department.id) {
+                @if (department.id !== transferSource?.id) {
+                  <option [ngValue]="department.id">
+                    {{ department.name }}
+                  </option>
+                }
+              }
+            </select></label
+          >
+          <div class="ad-modal-actions">
+            <button
+              class="ad-secondary-button"
+              type="button"
+              (click)="close.emit()"
+            >
+              Cancel</button
+            ><button
+              class="ad-primary-button"
+              type="submit"
+              [disabled]="isSaving"
+            >
+              {{ isSaving ? "Transferring…" : "Transfer doctors" }}
+            </button>
+          </div>
+        </form>
+        @if (actionError) {
+          <p class="ad-modal-error" role="alert">{{ actionError }}</p>
+        }
+      </section>
+    </div>
+  }
+
+  @if (activeModal === "credentials" && createdAccount) {
+    <div class="ad-modal-backdrop">
+      <section
+        class="ad-modal-card ad-narrow-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="credentials-title"
+      >
+        <div class="ad-credential-success">✓</div>
+        <span class="ad-eyebrow">ACCOUNT CREATED</span>
+        <h2 id="credentials-title">Save the temporary password</h2>
+        <p class="ad-modal-intro">
+          Share these credentials with the staff member. They will need to
+          change the password after signing in.
+        </p>
+        <div class="ad-credential-row">
+          <small>Email</small><b>{{ createdAccount.email }}</b>
+        </div>
+        <div class="ad-credential-row">
+          <small>Temporary password</small
+          ><code>{{ createdAccount.temporaryPassword }}</code>
+        </div>
+        <div class="ad-modal-actions">
+          <button
+            class="ad-secondary-button"
+            type="button"
+            (click)="copyTemporaryPassword.emit()"
+          >
+            Copy password</button
+          ><button
+            class="ad-primary-button"
+            type="button"
+            (click)="close.emit()"
+          >
+            Done
+          </button>
+        </div>
+      </section>
+    </div>
+  }

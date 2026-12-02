@@ -1,0 +1,114 @@
+            <section class="rp-panel">
+              <div class="rp-panel-heading rp-toolbar">
+                <div>
+                  <h2>Appointment schedule</h2>
+                  <p>{{ appointments.length }} appointments</p>
+                </div>
+                <div class="rp-tools">
+                  <label class="rp-search"
+                    ><span aria-hidden="true">⌕</span
+                    ><input
+                      type="search"
+                      aria-label="Search appointments"
+                      placeholder="Patient, doctor, or code"
+                      [value]="searchTerm"
+                      (input)="searchTermChange.emit($any($event.target).value)" /></label
+                  ><select
+                    class="rp-filter"
+                    aria-label="Filter by appointment status"
+                    [value]="statusFilter"
+                    (change)="statusFilterChange.emit($any($event.target).value)"
+                  >
+                    <option value="all">All statuses</option>
+                    <option value="0">Scheduled</option>
+                    <option value="1">Postponed</option>
+                    <option value="2">Cancelled</option>
+                    <option value="3">Completed</option>
+                  </select>
+                </div>
+              </div>
+              @if (appointments.length) {
+                <div class="rp-table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>DATE & TIME</th>
+                        <th>PATIENT</th>
+                        <th>DOCTOR</th>
+                        <th>STATUS</th>
+                        <th>REASON</th>
+                        <th>ACTIONS</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (
+                        appointment of appointments;
+                        track appointment.id
+                      ) {
+                        <tr>
+                          <td>
+                            <b>{{
+                              appointment.appointmentDatetime
+                                | date: "mediumDate"
+                            }}</b
+                            ><small>{{
+                              appointment.appointmentDatetime
+                                | date: "shortTime"
+                            }}</small>
+                          </td>
+                          <td>
+                            <b>{{ appointment.clientName }}</b
+                            ><small>{{ appointment.clientCode }}</small>
+                          </td>
+                          <td>{{ appointment.doctorName }}</td>
+                          <td>
+                            <span
+                              class="rp-status"
+                              [ngClass]="statusClass(appointment.status)"
+                              >{{ statusLabel(appointment.status) }}</span
+                            >
+                          </td>
+                          <td class="rp-reason">
+                            {{ appointment.postponeReason || "—" }}
+                          </td>
+                          <td>
+                            <div class="rp-actions">
+                              <button
+                                class="rp-table-action"
+                                type="button"
+                                (click)="details.emit(appointment)"
+                              >
+                                Details
+                              </button>
+                              @if (appointment.status < 2) {
+                                <button
+                                  class="rp-table-action"
+                                  type="button"
+                                  (click)="postpone.emit(appointment)"
+                                >
+                                  Reschedule</button
+                                ><button
+                                  class="rp-table-action rp-danger-action"
+                                  type="button"
+                                  (click)="cancel.emit(appointment)"
+                                >
+                                  Cancel
+                                </button>
+                              }
+                            </div>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <div class="rp-empty">
+                  <b>No appointments found</b
+                  ><small
+                    >Change the search or status filter, or schedule a new
+                    visit.</small
+                  >
+                </div>
+              }
+            </section>

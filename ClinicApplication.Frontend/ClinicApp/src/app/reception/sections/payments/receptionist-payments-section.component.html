@@ -1,0 +1,88 @@
+            <section class="rp-stats rp-payment-stats">
+              <article class="rp-stat">
+                <span class="rp-stat-icon rp-icon-amber">＄</span
+                ><small>Total recorded</small
+                ><strong>{{
+                  totalPayments | currency: "JOD" : "code" : "1.2-2"
+                }}</strong
+                ><span class="rp-stat-foot"
+                  >{{ allPayments.length }} payment records</span
+                >
+              </article>
+            </section>
+            <section class="rp-panel">
+              <div class="rp-panel-heading rp-toolbar">
+                <div>
+                  <h2>Payment history</h2>
+                  <p>Payments recorded for clinic appointments.</p>
+                </div>
+                <label class="rp-search"
+                  ><span aria-hidden="true">⌕</span
+                  ><input
+                    type="search"
+                    aria-label="Search payments"
+                    placeholder="Patient, method, or appointment"
+                    [value]="searchTerm"
+                    (input)="searchTermChange.emit($any($event.target).value)"
+                /></label>
+              </div>
+              @if (payments.length) {
+                <div class="rp-table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>PAYMENT DATE</th>
+                        <th>PATIENT</th>
+                        <th>APPOINTMENT</th>
+                        <th>METHOD</th>
+                        <th>NOTES</th>
+                        <th class="rp-amount-heading">AMOUNT</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (payment of payments; track payment.id) {
+                        <tr>
+                          <td>
+                            {{ payment.paymentDate | date: "mediumDate" }}
+                          </td>
+                          <td>
+                            {{
+                              appointmentForPayment(payment)?.clientName || "—"
+                            }}
+                          </td>
+                          <td>
+                            <button
+                              class="rp-table-action"
+                              type="button"
+                              (click)="openPayment.emit(payment)"
+                            >
+                              #{{ payment.appointmentId }}
+                            </button>
+                          </td>
+                          <td>
+                            <span class="rp-method">{{
+                              payment.paymentMethod
+                            }}</span>
+                          </td>
+                          <td>{{ payment.notes || "—" }}</td>
+                          <td class="rp-amount">
+                            {{
+                              payment.amount
+                                | currency: "JOD" : "code" : "1.2-2"
+                            }}
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <div class="rp-empty">
+                  <b>No payments found</b
+                  ><small
+                    >Payments appear here after they are recorded against an
+                    appointment.</small
+                  >
+                </div>
+              }
+            </section>

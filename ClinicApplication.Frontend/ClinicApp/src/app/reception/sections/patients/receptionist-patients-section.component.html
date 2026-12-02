@@ -1,0 +1,124 @@
+            <section class="rp-panel">
+              <div class="rp-panel-heading rp-toolbar">
+                <div>
+                  <h2>Patient directory</h2>
+                  <p>{{ clients.length }} patients</p>
+                </div>
+                <label class="rp-search"
+                  ><span aria-hidden="true">⌕</span
+                  ><input
+                    type="search"
+                    aria-label="Search patients"
+                    placeholder="Search name, email, phone, or code"
+                    [value]="searchTerm"
+                    (input)="searchTermChange.emit($any($event.target).value)"
+                /></label>
+              </div>
+              <form
+                class="rp-code-lookup"
+                (submit)="$event.preventDefault(); lookup.emit()"
+              >
+                <div>
+                  <b>Find a patient by code</b
+                  ><small
+                    >Use the patient code printed on their account
+                    details.</small
+                  >
+                </div>
+                <input
+                  type="text"
+                  aria-label="Patient code"
+                  placeholder="For example, C000123"
+                  [value]="codeLookup"
+                  (input)="codeLookupChange.emit($any($event.target).value)"
+                /><button class="rp-secondary" type="submit">
+                  Find patient
+                </button>
+              </form>
+              @if (codeLookupError) {
+                <p class="rp-inline-error" role="alert">
+                  {{ codeLookupError }}
+                </p>
+              }
+              @if (codeLookupClient) {
+                <div class="rp-lookup-result">
+                  <span class="rp-avatar">{{
+                    codeLookupClient.firstName.charAt(0)
+                  }}</span
+                  ><span
+                    ><b>{{ codeLookupClient.fullName }}</b
+                    ><small
+                      >{{ codeLookupClient.clientCode }} ·
+                      {{ codeLookupClient.phone }}</small
+                    ></span
+                  ><button
+                    class="rp-table-action"
+                    type="button"
+                    (click)="edit.emit(codeLookupClient)"
+                  >
+                    Open profile
+                  </button>
+                </div>
+              }
+              @if (clients.length) {
+                <div class="rp-table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>PATIENT</th>
+                        <th>CLIENT CODE</th>
+                        <th>EMAIL</th>
+                        <th>PHONE</th>
+                        <th>DATE OF BIRTH</th>
+                        <th>ACTIONS</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (client of clients; track client.id) {
+                        <tr>
+                          <td>
+                            <span class="rp-person"
+                              ><span class="rp-avatar">{{
+                                client.firstName.charAt(0)
+                              }}</span
+                              ><b>{{ client.fullName }}</b></span
+                            >
+                          </td>
+                          <td>
+                            <span class="rp-code">{{ client.clientCode }}</span>
+                          </td>
+                          <td>{{ client.email || "—" }}</td>
+                          <td>{{ client.phone }}</td>
+                          <td>{{ client.dateOfBirth || "—" }}</td>
+                          <td>
+                            <div class="rp-actions">
+                              <button
+                                class="rp-table-action"
+                                type="button"
+                                (click)="edit.emit(client)"
+                              >
+                                Edit</button
+                              ><button
+                                class="rp-table-action"
+                                type="button"
+                                [disabled]="isSaving"
+                                (click)="resetPassword.emit(client)"
+                              >
+                                Reset password
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <div class="rp-empty">
+                  <b>No patients found</b
+                  ><small
+                    >Try a different search or register a new patient.</small
+                  >
+                </div>
+              }
+            </section>

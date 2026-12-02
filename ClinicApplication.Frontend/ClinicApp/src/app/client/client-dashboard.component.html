@@ -537,7 +537,7 @@
                     <dd>
                       {{
                         profile?.dateOfBirth
-                          ? (profile.dateOfBirth | date: "mediumDate")
+                          ? (profile?.dateOfBirth | date: "mediumDate")
                           : "—"
                       }}
                     </dd>
